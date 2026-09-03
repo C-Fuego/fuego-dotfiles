@@ -1,5 +1,5 @@
 # 全局 AUR 包 (跨环境共用, 所有环境都会装)
-# 语法: @ 前缀走 AUR helper; @fuego: 前缀走自建仓库 fuego-artix-repo
+# 语法: @ 前缀走 AUR helper; @fuego: 前缀走自建仓库 fuego-repo
 # 自建 repo 提供的包 (we-layerd-patched-git, linuxqq-clipsync, librime,
 #   mbpfan, grub-btrfs, shorin-contrib-doas, enable-3fg-drag) 不在此列
 # ── 输入法词库 ──

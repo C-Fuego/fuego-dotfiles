@@ -45,38 +45,38 @@ detect_distro() {
     echo "${id:-unknown}"
 }
 
-# ── 自建仓库配置 (fuego-artix-repo) ──
-FUEGO_REPO_NAME="fuego-artix-repo"
+# ── 自建仓库配置 (fuego-repo) ──
+FUEGO_REPO_NAME="fuego-repo"
 FUEGO_REPO_CONF="/etc/pacman.d/${FUEGO_REPO_NAME}.conf"
-# 来源: codeberg raw (与用户现有 /etc/pacman.conf 中的 Server 一致)
+# 来源: Codeberg 镜像 (pacman 安装统一走 Codeberg; GitHub 仅作为 CI 构建上游)
 FUEGO_REPO_SERVER="https://codeberg.org/C-Fuego/${FUEGO_REPO_NAME}/raw/branch/main/packages/${FUEGO_REPO_NAME}/\$arch"
 
 # 检测自建 repo 是否已配置
 repo_configured() {
-    grep -q "fuego-artix-repo" /etc/pacman.conf 2>/dev/null && [[ -f "$FUEGO_REPO_CONF" ]]
+    grep -q "fuego-repo" /etc/pacman.conf 2>/dev/null && [[ -f "$FUEGO_REPO_CONF" ]]
 }
 
 # 配置自建仓库为 pacman 源 (幂等): 写 conf + 加入 pacman.conf + pacman -Sy
 configure_repo() {
     if repo_configured; then
-        log "fuego-artix-repo 已配置"
+        log "fuego-repo 已配置"
         return 0
     fi
     log "配置自建仓库 $FUEGO_REPO_NAME ..."
 
-    # 1. 写 /etc/pacman.d/fuego-artix-repo.conf
-    printf '# fuego-artix-repo - 自定义软件源\n[%s]\nSigLevel = Optional TrustAll\nServer = %s\n' \
+    # 1. 写 /etc/pacman.d/fuego-repo.conf
+    printf '# fuego-repo - 自定义软件源 (Codeberg)\n[%s]\nSigLevel = Optional TrustAll\nServer = %s\n' \
         "$FUEGO_REPO_NAME" "$FUEGO_REPO_SERVER" \
         | sudo tee "$FUEGO_REPO_CONF" > /dev/null
 
     # 2. 加入 pacman.conf (若还没有)
-    if ! grep -q "fuego-artix-repo" /etc/pacman.conf 2>/dev/null; then
+    if ! grep -q "fuego-repo" /etc/pacman.conf 2>/dev/null; then
         printf '\nInclude = %s\n' "$FUEGO_REPO_CONF" | sudo tee -a /etc/pacman.conf > /dev/null
     fi
 
     # 3. 同步数据库
     sudo pacman -Sy >/dev/null
-    success "fuego-artix-repo 配置完成"
+    success "fuego-repo 配置完成"
 }
 
 # 从自建 repo 安装包 (需先 configure_repo)
@@ -84,7 +84,7 @@ repo_install() {
     local pkgs=("$@")
     [[ ${#pkgs[@]} -eq 0 ]] && return 0
     if ! repo_configured; then
-        error "fuego-artix-repo 未配置, 无法安装自建包"
+        error "fuego-repo 未配置, 无法安装自建包"
         return 1
     fi
     log "pacman (自建repo) 安装: ${#pkgs[@]} 个包"

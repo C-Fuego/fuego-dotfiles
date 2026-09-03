@@ -3,7 +3,7 @@
 # 依赖: 00-utils.sh 已 source, ENV 已设置
 # 清单语法: 每行一个包
 #   无前缀        官方仓库 (pacman)
-#   @fuego:name   自建仓库 fuego-artix-repo (pacman, 需先配置 repo)
+#   @fuego:name   自建仓库 fuego-repo (pacman, 需先配置 repo)
 #   @name         AUR helper
 
 install_packages() {

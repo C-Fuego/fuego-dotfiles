@@ -3,7 +3,7 @@
 xdg-desktop-portal-gtk
 nwg-look
 gnome-keyring
-# 自建仓库包 (@fuego: 前缀, 来自 fuego-artix-repo)
+# 自建仓库包 (@fuego: 前缀, 来自 fuego-repo)
 @fuego:we-layerd-patched-git   # 壁纸层 (patched, 来自自建仓库)
 # AUR 包 (@ 前缀走 AUR helper)
 @umbriel-git               # Umbriel 合成器
