@@ -1,0 +1,4 @@
+# CachyOS (systemd) 附加包
+# CachyOS 自带 pacman 优化, 无需额外
+# GNOME tracker 修复相关
+# (CachyOS 默认 systemd, 服务用 systemctl)

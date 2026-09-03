@@ -1,0 +1,46 @@
+# 通用核心包 (所有环境都需要)
+# 语法: 每行一个包名, # 开头为注释, 行尾可加 # 说明
+# ── Shell / 终端 ──
+fish
+kitty
+eza
+bat
+zoxide
+starship
+fzf
+fastfetch
+# ── 编辑器 ──
+neovim
+# ── 输入法 ──
+fcitx5
+fcitx5-rime
+fcitx5-configtool
+# ── 浏览器 (按需) ──
+firefox
+# ── 文件管理 ──
+thunar
+thunar-archive-plugin
+file-roller
+# ── 截图 / 录屏 / 剪贴板 ──
+grim
+slurp
+wl-clipboard
+cliphist
+wf-recorder
+# ── 壁纸 / 主题 / 取色 ──
+# (we-theme-sync 等为自定义脚本)
+# ── 系统工具 ──
+polkit-gnome
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+pipewire
+pipewire-pulse
+# ── 终端工具 ──
+yazi
+ripgrep
+fd
+jq
+unzip
+# ── 通知 ──
+libnotify
+dunst

@@ -1,0 +1,4 @@
+# umbriel 合成器额外包
+umbriel
+# umbriel 用 xdg 桌面门户
+xdg-desktop-portal-gtk

@@ -1,0 +1,5 @@
+# niri 合成器额外包
+niri
+xwayland-satellite
+# niri 用 xdg 桌面门户
+xdg-desktop-portal-gtk

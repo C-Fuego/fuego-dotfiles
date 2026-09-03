@@ -58,12 +58,32 @@ env_menu_items() {
     done < <(find "$REPO_DIR" -mindepth 2 -maxdepth 2 -type d -not -path '*/.git*' | sort)
 }
 
-menu_select() {
-    if ! command -v fzf >/dev/null 2>&1; then
-        warn "未安装 fzf，退回 list。安装: sudo pacman -S fzf"
-        list_envs
-        exit 0
+# 检测并安装 fzf (参考 shorin: 未装则自动 pacman 安装, 装后复检)
+ensure_fzf() {
+    command -v fzf >/dev/null 2>&1 && return 0
+
+    warn "未检测到 fzf，尝试自动安装..."
+    if command -v pacman >/dev/null 2>&1; then
+        if sudo pacman -S --noconfirm --needed fzf >/dev/null 2>&1; then
+            log "fzf 安装成功"
+        else
+            warn "pacman 安装 fzf 失败（可能需要 sudo 权限）"
+            warn "请手动执行: sudo pacman -S fzf"
+            exit 1
+        fi
+    else
+        warn "未找到 pacman，请手动安装 fzf 后重试"
+        exit 1
     fi
+
+    if ! command -v fzf >/dev/null 2>&1; then
+        warn "fzf 仍未就绪，无法使用交互菜单"
+        exit 1
+    fi
+}
+
+menu_select() {
+    ensure_fzf
 
     local selected
     selected=$(env_menu_items | fzf \
