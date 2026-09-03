@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# fuego-dotfiles 部署脚本
-# 把指定"环境"目录的内容逐条软链接到 $HOME
+# fuego-dotfiles 部署脚本（互斥模式）
+# 把指定"环境"目录的内容逐条软链接到 $HOME。
+# 关键特性：部署前会【先清除所有已部署的软链接】（目标指向本仓库的），
+# 保证 home 里同一时刻只有一套环境配置，切换环境不会叠加残留。
 #
 # 目录结构 (结构学习自 shorin-arch-setup, 部署用软连接而非 cp/stow):
 #   fuego-dotfiles/
@@ -12,9 +14,10 @@ set -euo pipefail
 #   │   └── .local/...                                     # 逐条链到 ~/.local
 #
 # 用法:
-#   deploy.sh list                      # 列出可用环境
-#   deploy.sh CachyOS/umbriel-noctalia  # 软链该环境到 $HOME
-#   deploy.sh -n CachyOS/umbriel-noctalia  # 试运行(dry-run)
+#   deploy.sh list                        # 列出可用环境
+#   deploy.sh clean                       # 清除所有已部署软链接
+#   deploy.sh CachyOS/umbriel-noctalia    # 部署(先清旧后建新)
+#   deploy.sh -n CachyOS/umbriel-noctalia # 试运行, 不实际修改
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOME_DIR="$HOME"
@@ -48,6 +51,42 @@ resolve_env() {
         exit 1
     fi
     printf '%s' "$env_dir"
+}
+
+# ─────────────────────────── 互斥清除 ───────────────────────────
+# 扫描 $HOME 下所有指向本仓库的符号链接并移除。
+# 只删"目标以 $REPO_DIR/ 开头"的链接 —— 这些必然是由本脚本部署的。
+# 不受管的真实目录、以及指向其它位置的链接，一律不碰。
+clean_deployed() {
+    log "清除当前已部署的软链接..."
+    local cleaned=0
+    local removed=0
+    while IFS= read -r -d '' link; do
+        local target
+        target="$(readlink "$link")"
+        case "$target" in
+            "$REPO_DIR"/*)
+                local rel="${link#$HOME_DIR/}"
+                printf '  移除: %s\n' "$rel"
+                [[ "$DRY_RUN" -eq 0 ]] && rm -f "$link"
+                removed=1
+                ;;
+            *)
+                cleaned=0
+                ;;
+        esac
+    done < <(find "$HOME_DIR" -maxdepth 4 -type l -print0 2>/dev/null)
+
+    # 清理部署产生的空目录(.config/.local 下若只剩空壳)
+    if [[ "$DRY_RUN" -eq 0 ]]; then
+        [[ -d "$HOME_DIR/.config" ]] && find "$HOME_DIR/.config" -type d -empty -depth -delete 2>/dev/null || true
+    fi
+
+    if [[ "$removed" -eq 1 ]]; then
+        log "已清除之前的部署"
+    else
+        log "没有需要清除的链接"
+    fi
 }
 
 link_entry() {
@@ -86,6 +125,9 @@ link_entry() {
 deploy_env() {
     local env_dir="$1"
     [[ "$DRY_RUN" -eq 1 ]] && log "试运行模式 (不会真正修改)"
+
+    # 互斥: 先清掉上一环境的全部软链接
+    clean_deployed
 
     log "部署环境: ${env_dir#$REPO_DIR/}"
 
@@ -142,9 +184,11 @@ main() {
 
     case "${1:-}" in
         list)   list_envs ;;
+        clean)  clean_deployed ; log "目录已清理" ;;
         help|-h|--help)
-            echo "用法: deploy.sh [-n] list|<发行版>/<合成器>-<shell>"
+            echo "用法: deploy.sh [-n] list|clean|<发行版>/<合成器>-<shell>"
             echo "  list         列出可用环境"
+            echo "  clean        清除所有已部署软链接"
             echo "  -n           试运行, 不实际修改"
             ;;
         *)
@@ -153,7 +197,7 @@ main() {
                 exit 1
             fi
             deploy_env "$(resolve_env "$1")"
-            log "完成. 环境已软链接到 \033[1;32m$HOME_DIR\033[0m"
+            log "完成. 环境已互斥地软链接到 \033[1;32m$HOME_DIR\033[0m"
             ;;
     esac
 }
