@@ -1,4 +1,11 @@
 # umbriel 合成器额外包
-umbriel
-# umbriel 用 xdg 桌面门户
+# 官方仓库包
 xdg-desktop-portal-gtk
+nwg-look
+gnome-keyring
+# 自建仓库包 (@fuego: 前缀, 来自 fuego-artix-repo)
+@fuego:we-layerd-patched-git   # 壁纸层 (patched, 来自自建仓库)
+# AUR 包 (@ 前缀走 AUR helper)
+@umbriel-git               # Umbriel 合成器
+@noctalia-git              # Noctalia 工具/状态栏
+@xdg-desktop-portal-umbriel-git

@@ -9,25 +9,31 @@ verify_install() {
     local sub="${ENV#*/}"
     local wm="${sub%%-*}"
 
-    # 1. 包清单对账 (从本次安装的清单重新核对)
+    # 1. 包清单对账 (官方 + 自建repo; AUR 包因来源多样仅核实有装)
     local PKG_DIR="$REPO_DIR/install/packages"
-    local official=()
-    local file
+    local tocheck=()
+    local aur_pkgs=()
+    local file p
     for file in \
         "$PKG_DIR/common.txt" \
         "$PKG_DIR/$distro.txt" \
-        "$PKG_DIR/$wm.txt" ; do
+        "$PKG_DIR/$wm.txt" \
+        "$PKG_DIR/aur.txt" ; do
         [[ -f "$file" ]] || continue
         while IFS= read -r p; do
-            [[ -n "$p" ]] && official+=("$p")
+            [[ -z "$p" ]] && continue
+            case "$p" in
+                @fuego:*) tocheck+=("${p#@fuego:}") ;;   # 自建 repo 包, pacman -Q 可查
+                @*)       aur_pkgs+=("${p#@}") ;;        # AUR 包
+                *)        tocheck+=("$p") ;;
+            esac
         done < <(read_pkg_list "$file")
     done
 
-    if [[ ${#official[@]} -gt 0 ]]; then
-        log "核对 ${#official[@]} 个官方包..."
+    if [[ ${#tocheck[@]} -gt 0 ]]; then
+        log "核对 ${#tocheck[@]} 个官方/自建repo包..."
         local missing=()
-        local p
-        for p in "${official[@]}"; do
+        for p in "${tocheck[@]}"; do
             pacman -Q "$p" >/dev/null 2>&1 || missing+=("$p")
         done
         if [[ ${#missing[@]} -gt 0 ]]; then
@@ -35,7 +41,18 @@ verify_install() {
             printf '   \033[1;31m->\033[0m %s\n' "${missing[@]}"
             return 1
         else
-            success "所有官方包已安装"
+            success "所有官方/自建repo包已安装"
+        fi
+    fi
+
+    # AUR 包单独提示 (不强校验, 避免打断)
+    if [[ ${#aur_pkgs[@]} -gt 0 ]]; then
+        local aur_missing=()
+        for p in "${aur_pkgs[@]}"; do
+            pacman -Q "$p" >/dev/null 2>&1 || aur_missing+=("$p")
+        done
+        if [[ ${#aur_missing[@]} -gt 0 ]]; then
+            warn "部分 AUR 包未装: ${aur_missing[*]}"
         fi
     fi
 

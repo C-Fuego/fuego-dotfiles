@@ -1,25 +1,42 @@
-# 通用核心包 (所有环境都需要)
+# 通用核心包 (所有环境都需要, 跨发行版)
 # 语法: 每行一个包名, # 开头为注释, 行尾可加 # 说明
 # ── Shell / 终端 ──
 fish
+bash-completion
 kitty
+fuzzel
 eza
 bat
 zoxide
 starship
 fzf
 fastfetch
+ttyper
+cmatrix
+lolcat
+duf
+btop
+glances
+cava
 # ── 编辑器 ──
 neovim
 # ── 输入法 ──
 fcitx5
 fcitx5-rime
 fcitx5-configtool
+fcitx5-gtk
+fcitx5-qt
+@fuego:librime               # Rime 引擎定制版 (修复缺字, 自建仓库)
+# ── Wayland 通用 ──
+@fuego:enable-3fg-drag       # 原生三指拖拽 (自建仓库)
 # ── 浏览器 (按需) ──
 firefox
 # ── 文件管理 ──
 thunar
 thunar-archive-plugin
+thunar-volman
+tumbler
+ffmpegthumbnailer
 file-roller
 # ── 截图 / 录屏 / 剪贴板 ──
 grim
@@ -27,20 +44,37 @@ slurp
 wl-clipboard
 cliphist
 wf-recorder
-# ── 壁纸 / 主题 / 取色 ──
-# (we-theme-sync 等为自定义脚本)
 # ── 系统工具 ──
 polkit-gnome
 xdg-desktop-portal
 xdg-desktop-portal-gtk
-pipewire
+pipewire-alsa
 pipewire-pulse
+wireplumber
+upower
+pavucontrol
 # ── 终端工具 ──
 yazi
 ripgrep
 fd
 jq
+pv
+rsync
+wget
+aria2
+7zip
 unzip
+unrar
+git
+# ── 图像 / 媒体 ──
+chafa
+krita
 # ── 通知 ──
 libnotify
 dunst
+# ── 壁纸 / 主题 / Nerd Font ──
+papirus-icon-theme
+ttf-meslo-nerd
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji

@@ -1,5 +1,10 @@
 # niri 合成器额外包
-niri
+# 官方仓库包
+niri                       # 官方 niri (若非 fork 版本)
 xwayland-satellite
-# niri 用 xdg 桌面门户
 xdg-desktop-portal-gtk
+nwg-look
+gnome-keyring
+# AUR 包 (@ 前缀走 AUR helper)
+@niri-shorin-fork-git      # shorin 的 niri fork (若用 fork 版本, 与官方 niri 二选一)
+@noctalia-git              # Noctalia 工具/状态栏

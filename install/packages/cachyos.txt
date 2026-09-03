@@ -1,4 +1,33 @@
-# CachyOS (systemd) 附加包
-# CachyOS 自带 pacman 优化, 无需额外
-# GNOME tracker 修复相关
-# (CachyOS 默认 systemd, 服务用 systemctl)
+# CachyOS / systemd 附加包
+# 说明: CachyOS 预装内核/驱动/镜像 (linux-cachyos、cachyos-*、mesa、vulkan 等) 不需在此列出
+# 这里放: 用户使用但环境相关/打印/网络管理/电源等
+# ── 网络 ──
+networkmanager
+networkmanager-openvpn
+iwd
+wpa_supplicant
+# ── 蓝牙 ──
+bluez
+bluez-utils
+# ── 打印 ──
+cups
+cups-filters
+cups-pdf
+system-config-printer
+gutenprint
+foomatic-db
+# ── 防火墙 ──
+ufw
+ufw-extras
+gufw
+# ── 电源 ──
+power-profiles-daemon
+cpupower
+@fuego:mbpfan               # MacBook 风扇控制 (自建仓库)
+# ── 显示器控制 ──
+ddcutil
+# ── 其它 ──
+reflector                       # 镜像优化 (CachyOS 用 cachyos-rate-mirrors 亦有)
+pacman-contrib
+pkgfile
+plocate
