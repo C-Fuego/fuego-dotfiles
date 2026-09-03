@@ -1,0 +1,18 @@
+// 自启动程序
+spawn-at-startup "noctalia"
+// 更新桌面包所需环境变量，并启动 xdg-desktop-portal（本机为 OpenRC/elogind，无 --systemd；XDG_SESSION_CLASS 通过 dbus activation environment 注入，等价 systemd 的 set-environment）
+spawn-sh-at-startup "dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=niri XDG_SESSION_CLASS=user & /usr/lib/xdg-desktop-portal-gtk"
+// 输入法
+spawn-at-startup "fcitx5" 
+// 截图音效的守护进程
+spawn-at-startup "~/.config/niri/scripts/screenshot-sound.sh"
+// 允许root通过用户的xwayland打开窗口
+spawn-at-startup "xhost" "+si:localuser:root"
+// 随机切换壁纸用 Noctalia 快捷键: Mod+F10 -> noctalia msg wallpaper-random
+// X11<->Wayland 剪贴板同步(OpenRC 用户级服务)
+spawn-at-startup "rc-service" "-U" "linuxqq-clipsync" "start"
+// Wallpaper Engine daemon 生命周期由 fuego/we 插件接管（动态/静态模式开关），不再开机自启
+// 开机兜底：用 we-layerd 当前壁纸重新同步 Noctalia 取色
+spawn-sh-at-startup "sleep 12 && ~/.local/bin/we-theme-sync --force"
+// 神经水印
+spawn-sh-at-startup "activate-linux -t 激活Artixlinux -m 转到“设置”以激活Artixlinux"

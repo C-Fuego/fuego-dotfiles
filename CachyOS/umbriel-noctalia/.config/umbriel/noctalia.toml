@@ -1,0 +1,20 @@
+[colors]
+background = "#1c2026FF"
+text_primary = "#dfe2ebFF"
+text_muted = "#bfc7d5FF"
+accent_primary = "#a0c9ffFF"
+accent_secondary = "#a9c9f4FF"
+warning = "#ebb2ffFF"
+error = "#ffb4abFF"
+insert_hint = "#ebb2ff80"
+backdrop = "#404752FF"
+
+[colors.border]
+focused = "#a0c9ffFF"
+unfocused = "#404752FF"
+scratchpad_focused = "#ebb2ffFF"
+scratchpad_unfocused = "#bf70e0FF"
+outer = "#0f1419FF"
+
+[colors.overview]
+background_tint = "#0f141988"

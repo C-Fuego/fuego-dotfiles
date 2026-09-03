@@ -1,0 +1,19 @@
+[status]
+	showUntrackedFiles = no
+[alias]
+		dotfiles = !git -C $HOME/.dotfiles
+		pushall = !f() { git -C $HOME/.dotfiles push origin main; }; f
+		sync = !bash $HOME/.config/dotfiles-sync.sh
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[user]
+	name = C-Fuego
+	email = 2658524947@qq.com
+[init]
+	defaultBranch = main
+[url "https://v6.gh-proxy.org/https://github.com/"]
+	insteadOf = https://github.com/

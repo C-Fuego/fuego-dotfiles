@@ -1,0 +1,45 @@
+# 模糊与外观
+
+[appearance]
+prefer_no_csd = true
+border_width = 2
+outer_border_width = 0
+corner_radius = 12
+drag_opacity = 0.75
+
+# 模糊引擎
+[appearance.blur]
+enabled = true
+optimized = false
+passes = 3
+radius = 3
+noise = 0.001
+brightness = 1.0
+contrast = 1.0
+saturation = 2.0
+
+# 窗口阴影
+[appearance.shadow]
+enabled = true
+softness = 10
+offset_x = 0
+offset_y = 0
+
+# 概览
+[overview]
+zoom = 0.5
+
+# 热角
+[hot_corners.top_left]
+enabled = true
+delay_ms = 500
+action = "overview-open"
+
+[hot_corners.top_right]
+enabled = false
+
+[hot_corners.bottom_left]
+enabled = false
+
+[hot_corners.bottom_right]
+enabled = false

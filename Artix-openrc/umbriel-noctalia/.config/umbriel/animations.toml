@@ -1,0 +1,102 @@
+# 动画配置
+# 还原 niri animations.kdl 的手感：
+#  - 窗口开关用短时长 ease-out（200ms）
+#  - 其它一律用"硬弹簧、快速、无回弹"（阻尼比1.0 + 高刚度）
+
+# 注册自定义曲线
+[animation.beziers]
+ease_out_quad = [0.25, 0.46, 0.45, 0.94]   # ≈ ease-out-quad
+ease_out_cubic = [0.215, 0.61, 0.355, 1.0] # ≈ ease-out-cubic
+
+[animation.springs]
+# 阻尼比 1.0（无过冲）+ 高刚度：又快又干脆
+switch_spring = { damping = 1.0, stiffness = 500 }   # workspace-switch spring(1.0,1000)
+move_spring   = { damping = 1.0, stiffness = 400 }   # window-movement spring(1.0,800)
+resize_spring = { damping = 1.0, stiffness = 500 }   # window-resize spring(1.0,1000)
+overview_spring = { damping = 1.0, stiffness = 450 } # overview spring(1.0,900)
+
+# ───────────────────────────── 全局默认 ─────────────────────────────
+
+[animation]
+enabled = true
+duration_ms = 200
+curve = "ease_out_quad"
+
+# ───────────────────────────── 窗口打开 ─────────────────────────────
+# window-open: 200ms ease-out-quad
+
+[animation.windows_in]
+enabled = true
+duration_ms = 200
+curve = "ease_out_quad"
+style = "zoom"
+scale = 0.9
+
+# ───────────────────────────── 窗口关闭 ─────────────────────────────
+# window-close: 200ms ease-out-cubic
+
+[animation.windows_out]
+enabled = true
+duration_ms = 200
+curve = "ease_out_cubic"
+style = "fade"
+
+# ───────────────────────────── 窗口移动 ─────────────────────────────
+# window-movement + window-resize 的硬弹簧
+
+[animation.windows_move]
+enabled = true
+duration_ms = 150
+curve = "move_spring"
+
+# ───────────────────────────── 工作区切换 ─────────────────────────────
+# workspace-switch + horizontal-view-movement 的硬弹簧
+
+[animation.workspaces]
+enabled = true
+duration_ms = 150
+curve = "switch_spring"
+
+# ───────────────────────────── 概览 ─────────────────────────────
+# overview-open-close: spring(1.0,900)
+
+[animation.overview]
+enabled = true
+duration_ms = 150
+curve = "overview_spring"
+
+# ───────────────────────────── 抽屉 ─────────────────────────────
+# 与 niri 无对应，用一致的精炼风格
+
+[animation.scratchpad]
+enabled = true
+duration_ms = 150
+curve = "ease_out_quad"
+dim = 0.45
+blur = true
+scale = 0.95
+
+# ───────────────────────────── 焦点边框 ─────────────────────────────
+# 保留：主题色变化时边框颜色平滑渐变
+
+[animation.border]
+enabled = true
+duration_ms = 250
+curve = "ease_out_quad"
+
+# ───────────────────────────── 未聚焦变暗 ─────────────────────────────
+# niri 无此项，默认关闭（不额外制造反差）
+
+[animation.dim_unfocused]
+enabled = false
+duration_ms = 200
+curve = "ease_out_quad"
+dim = 0.15
+
+# ───────────────────────────── 图层淡入 ─────────────────────────────
+# niri 无对应，做轻量淡入
+
+[animation.layers]
+enabled = true
+duration_ms = 150
+curve = "ease_out_quad"

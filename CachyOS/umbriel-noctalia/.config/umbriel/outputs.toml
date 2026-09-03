@@ -1,0 +1,16 @@
+# 显示器配置
+
+# 主显示器 2560x1440@180Hz
+[output.DP-2]
+enabled = true
+mode = "2560x1440@179.999"
+position = [1543, 480]
+scale = 1.0
+
+# 副显示器 1920x1080@144Hz 竖屏
+[output."DP-1"]
+enabled = true
+mode = "1920x1080@143.999"
+position = [463, 0]
+scale = 1.0
+transform = "90"

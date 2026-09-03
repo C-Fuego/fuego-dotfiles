@@ -1,0 +1,214 @@
+# 窗口规则
+
+# ==========================================
+# 全局规则
+# ==========================================
+
+# 所有窗口开启模糊
+[[window_rule]]
+blur = true
+blur_optimized = false
+
+# 全局 opacity
+[[window_rule]]
+opacity = 0.9
+
+# 未聚焦窗口
+[[window_rule]]
+match.is_focused = false
+opacity = 0.85
+
+# ==========================================
+# Noctalia / Umbriel 自身
+# ==========================================
+
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.Noctalia$"
+default_floating = true
+default_size = [1020, 900]
+
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$"
+default_floating = true
+default_size = [800, 600]
+
+# ==========================================
+# 画中画 / 通知
+# ==========================================
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture|画中画)$"
+default_floating = true
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+opacity = 1.0
+
+[[window_rule]]
+match.title = "^notificationtoasts_.+_desktop"
+default_position = { x = 0, y = 0, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+
+# ==========================================
+# 浮动窗口
+# ==========================================
+
+[[window_rule]]
+match.app_id = "^(org\\.gnome\\.Calculator|blueman-manager|org\\.gnome\\.Nautilus|xdg-desktop-portal|gnome-control-center|pavucontrol|nm-connection-editor)$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^(imv|com\\.gabm\\.satty|media_info|video2gif|floating-term|niri-quick-switch|blueberry\\.py|flameshot)$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^(com\\.github\\.hluk\\.copyq|be\\.alexandervanhee\\.gradia|org\\.gnome\\.clocks|org\\.gnome\\.FileRoller|waypaper|clipse-gui|btrfs-assistant|markpix|better_control\\.py|niri-hotkey-menu)$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^quickterminal$"
+default_floating = true
+default_position = { x = 20, y = 20, anchor = "top_left" }
+
+[[window_rule]]
+match.app_id = "^(bluetui|impala)$"
+default_floating = true
+default_size = [800, 800]
+
+[[window_rule]]
+match.app_id = "^clipse$"
+default_floating = true
+default_size = [625, 700]
+
+[[window_rule]]
+match.app_id = "^shorinclip$"
+default_floating = true
+default_size = [625, 700]
+default_position = { x = 0, y = 18, anchor = "top" }
+
+[[window_rule]]
+match.app_id = "^io\\.ente\\.auth$"
+default_floating = true
+default_size = [532, 925]
+
+# ==========================================
+# 不自动聚焦
+# ==========================================
+
+[[window_rule]]
+match.app_id = "^QQ$"
+match.title = "^资料卡$"
+default_focused = false
+
+[[window_rule]]
+match.app_id = "^QQ$"
+match.title = "^天气$"
+default_focused = false
+
+# ==========================================
+# Waydroid
+# ==========================================
+
+[[window_rule]]
+match.app_id = "^waydroid$"
+default_floating = true
+default_fullscreen = true
+
+[[window_rule]]
+match.title = "^gsr ui$"
+default_floating = true
+default_fullscreen = true
+
+# ==========================================
+# 不透明度
+# ==========================================
+
+[[window_rule]]
+match.app_id = "^(mpv|celluloid|org\\.kde\\.kdenlive)$"
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = "^org\\.pwmt\\.zathura$"
+opacity = 0.8
+
+[[window_rule]]
+match.app_id = "^codium$"
+opacity = 0.85
+
+[[window_rule]]
+match.app_id = "^steam$"
+opacity = 0.9
+
+[[window_rule]]
+match.app_id = "^obsidian$"
+opacity = 0.9
+
+# ==========================================
+# 模糊优化
+# ==========================================
+
+[[window_rule]]
+match.app_id = ".*(gnome.*|kitty|Alacritty|com\\.mitchellh\\.ghostty|org\\.wezfurlong\\.wezterm|zen|app\\.zen_browser\\.zen|org\\.gnome\\.Nautilus|wine)$"
+blur_optimized = true
+
+# ==========================================
+# 宽度控制 (100%)
+# ==========================================
+
+[[window_rule]]
+match.app_id = "^(firefox(-nightly|-developer-edition|-beta|-esr)?|org\\.mozilla\\.firefox(\\.(DeveloperEdition|Nightly|Beta))?|app\\.zen_browser(\\.(zen|alpha|beta|twilight))?|librewolf(-default)?|waterfox|floorp)$"
+default_width = 1.0
+
+[[window_rule]]
+match.app_id = "^(kitty|Alacritty|com\\.mitchellh\\.ghostty|org\\.wezfurlong\\.wezterm|foot|footclient|urxvt|st|konsole|gnome-terminal|xfce4-terminal)$"
+default_width = 1.0
+
+# ==========================================
+# Steam 好友列表
+# ==========================================
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^(Friends List|好友列表)$"
+default_floating = true
+default_width = 0.20
+
+# ==========================================
+# 游戏规则：无特效、最高性能
+# ==========================================
+
+[[window_rule]]
+match.app_id = "^(steam_app_.*|gamescope|wine)$"
+opacity = 1.0
+blur = false
+
+[[window_rule]]
+match.title = "(genshin impact|zenless zone zero|victoria 3|Minecraft|Endfield)"
+opacity = 1.0
+blur = false
+
+# ==========================================
+# 图层规则
+# ==========================================
+
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+blur = true
+blur_ignore_alpha = 0.5
+blur_popups = true
+blur_optimized = false
+
+[[layer_rule]]
+match.namespace = "^noctalia-overview"
+blur = true
+
+[[layer_rule]]
+match.namespace = "^noctalia-wallpaper"
+blur = true
+
+[[layer_rule]]
+match.namespace = "^quickshell$"
+blur = true
+
+[[layer_rule]]
+match.namespace = "^noctalia-bar-bar$"
+blur = false

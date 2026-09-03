@@ -1,0 +1,33 @@
+# 输入设备
+
+[input]
+middle_click_paste = true
+
+[input.keyboard]
+layout = ""
+variant = ""
+options = ""
+repeat_rate = 25
+repeat_delay = 600
+numlock_toggle = true
+track_layout = "global"
+
+[input.touchpad]
+tap = true
+accel_profile = "adaptive"
+sensitivity = 0.3
+scroll_factor = 1.0
+disable_while_typing = true
+
+[input.mouse]
+sensitivity = -0.72
+
+[input.cursor]
+theme = "Adwaita"
+size = 24
+hardware_cursor = true
+follows_focus = false
+hide_when_typing = false
+
+[input.focus]
+follows_mouse = false

@@ -1,0 +1,27 @@
+[outputs]
+[outputs.eDP-1]
+source = "/home/fuego/.local/share/Steam/steamapps/workshop/content/431960/3314960864"
+wallpaper_id = "3314960864"
+
+
+[wallpapers]
+[wallpapers.3294787916]
+msaa_samples = 1
+fill_mode = "cover"
+muted = false
+volume = 1
+speed = 1
+render_resolution = "automatic"
+rotation_degrees = "deg0"
+fps = 60
+
+[wallpapers.3314960864]
+muted = false
+fill_mode = "cover"
+render_resolution = "automatic"
+volume = 1
+speed = 1
+msaa_samples = 1
+rotation_degrees = "deg0"
+fps = 60
+
