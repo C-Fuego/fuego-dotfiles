@@ -14,8 +14,9 @@ set -euo pipefail
 #   │   └── .local/...                                     # 逐条链到 ~/.local
 #
 # 用法:
-#   deploy.sh list                        # 列出可用环境
-#   deploy.sh clean                       # 清除所有已部署软链接
+#   deploy.sh                        # (默认)fzf 交互菜单选择环境部署
+#   deploy.sh list                   # 列出可用环境
+#   deploy.sh clean                  # 清除所有已部署软链接
 #   deploy.sh CachyOS/umbriel-noctalia    # 部署(先清旧后建新)
 #   deploy.sh -n CachyOS/umbriel-noctalia # 试运行, 不实际修改
 
@@ -35,6 +36,75 @@ list_envs() {
         found=1
     done < <(find "$REPO_DIR" -mindepth 2 -maxdepth 2 -type d -not -path '*/.git*' | sort)
     [[ "$found" -eq 0 ]] && warn "未找到任何环境 (需 <发行版>/<合成器>-<shell>/ 两级目录)"
+}
+
+# ─────────────────────────── FZF 交互菜单 ───────────────────────────
+# 收集可用环境并生成 fzf 列表 (风格参考 shorin-arch-setup 的 select_desktop)
+env_menu_items() {
+    local distro="" entry
+    while IFS= read -r dir; do
+        [[ -z "$dir" ]] && continue
+        local rel="${dir#$REPO_DIR/}"          # 如 CachyOS/umbriel-noctalia
+        local d="${rel%%/*}"                    # 发行版
+        local sub="${rel#*/}"                   # 合成器-shell
+
+        if [[ "$d" != "$distro" ]]; then
+            distro="$d"
+            # 分组头: 用一个颜色标记行, fzf 不可选中
+            printf '\x1b[1;95m─ %s ─\x1b[0m\tgroup:%s\t%s\n' "$d" "$d" "$d"
+        fi
+        # 子项: 名称 \t 完整环境路径 \t 名字
+        printf '\x1b[1;36m>\x1b[0m  %s\t%s\t%s\n' "$sub" "$rel" "$rel"
+    done < <(find "$REPO_DIR" -mindepth 2 -maxdepth 2 -type d -not -path '*/.git*' | sort)
+}
+
+menu_select() {
+    if ! command -v fzf >/dev/null 2>&1; then
+        warn "未安装 fzf，退回 list。安装: sudo pacman -S fzf"
+        list_envs
+        exit 0
+    fi
+
+    local selected
+    selected=$(env_menu_items | fzf \
+        --ansi \
+        --delimiter='\t' \
+        --with-nth=1 \
+        --info=hidden \
+        --layout=reverse \
+        --border="rounded" \
+        --border-label="  fuego-dotfiles 选择环境  " \
+        --border-label-pos=5 \
+        --color="marker:cyan,pointer:cyan,label:magenta,header:blue" \
+        --header=" J/K 移动 | Enter 确认 (部署前自动清除旧环境) " \
+        --pointer=">" \
+        --bind 'j:down,k:up,ctrl-c:abort,esc:abort,ctrl-n:accept' \
+        --nth=2 \
+        --height=~18)
+
+    local fzf_status=$?
+    if [[ $fzf_status -eq 130 ]] || [[ $fzf_status -eq 1 ]]; then
+        echo "已取消"
+        exit 0
+    fi
+    [[ -z "$selected" ]] && { echo "未选择"; exit 0; }
+
+    # 拒绝选择分组头
+    if [[ "$selected" != *$'\t'* ]]; then
+        warn "请选择一个具体环境"
+        menu_select
+        return
+    fi
+
+    local env
+    env="$(printf '%s' "$selected" | awk -F'\t' '{print $2}')"
+    # 若选到分组头(其 $2 是 group:xxx), 过滤
+    case "$env" in
+        group:*) warn "那是一个分组，请选择具体环境"; menu_select; return ;;
+    esac
+    log "选择了: $env"
+    deploy_env "$(resolve_env "$env")"
+    log "完成. 环境已互斥地软链接到 \033[1;32m$HOME_DIR\033[0m"
 }
 
 resolve_env() {
@@ -173,7 +243,7 @@ deploy_env() {
 
 main() {
     if [[ $# -eq 0 ]]; then
-        list_envs
+        menu_select
         exit 0
     fi
 
@@ -186,7 +256,8 @@ main() {
         list)   list_envs ;;
         clean)  clean_deployed ; log "目录已清理" ;;
         help|-h|--help)
-            echo "用法: deploy.sh [-n] list|clean|<发行版>/<合成器>-<shell>"
+            echo "用法: deploy.sh [-n] [list|clean|<发行版>/<合成器>-<shell>]"
+            echo "  (无参数)     fzf 交互菜单选择环境部署"
             echo "  list         列出可用环境"
             echo "  clean        清除所有已部署软链接"
             echo "  -n           试运行, 不实际修改"
