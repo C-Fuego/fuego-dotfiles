@@ -113,11 +113,19 @@ print(f"panel={panel_rgb} highlight={highlight_rgb}")
 print("generated panel.png / highlight.png in", themdir)
 PYEOF
 
-# 彻底重启 fcitx5 使其重新读取主题与 PNG（软重载 -r 有时不刷新主题）
-if command -v fcitx5 >/dev/null 2>&1; then
-    pkill -x fcitx5 2>/dev/null || true
+# 让 fcitx5 重读主题与 PNG。
+# 不要 pkill fcitx5：Wayland 下输入法连接是合成器（KWin/niri 等）交给 fcitx5 进程的，
+# 杀掉进程会连同那条通道一起丢掉（原生 Wayland 客户端如 kitty 会立刻打不出中文）。
+# 用 DBus 切换主题值即可让 classicui 重新读取 theme.conf 与 PNG。
+if pgrep -x fcitx5 >/dev/null 2>&1; then
+    THEME_NAME="$(basename "$THEME_DIR")"
+    theme_set() {
+        gdbus call --session --dest org.fcitx.Fcitx5 --object-path /controller \
+            --method org.fcitx.Fcitx.Controller1.SetConfig \
+            "fcitx://config/addon/classicui" "<{'Theme': <'$1'>}>" >/dev/null 2>&1 || true
+    }
+    theme_set default
     sleep 1
-    nohup fcitx5 >/tmp/fcitx5-hook.log 2>&1 &
-    disown
+    theme_set "$THEME_NAME"
 fi
 exit 0
