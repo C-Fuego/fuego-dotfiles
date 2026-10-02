@@ -1,8 +1,0 @@
-# Artix / OpenRC 附加包
-# OpenRC 会话/电源管理 (loginctl reboot/poweroff/suspend)
-elogind
-elogind-openrc
-# Artix 无 systemd, 用 openrc 服务
-# 剪贴板同步 (linuxqq-clipsync 为 AUR)
-# 用户级 openrc 服务依赖运行时工具
-openrc
