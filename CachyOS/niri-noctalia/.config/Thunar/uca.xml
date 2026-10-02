@@ -21,7 +21,7 @@
 	<name>从此处打开终端</name>
 	<submenu></submenu>
 	<unique-id>1763109685799433-1</unique-id>
-	<command>kitty -e fish</command>
+	<command>kitty -e bash</command>
 	<description>Example for a custom action</description>
 	<range></range>
 	<patterns>*</patterns>
