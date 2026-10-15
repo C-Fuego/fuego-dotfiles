@@ -1,11 +1,17 @@
-# flyline(放最后,替换 readline)
-enable flyline 2>/dev/null || enable -f /usr/lib/libflyline.so flyline
+# flyline（放最后，替换 readline）
+# 只在交互式 shell 且有终端时加载
+[[ $- != *i* || ! -t 0 ]] && return
 
-# ============ flyline 配置(每会话生效,改这里即可) ============
-# 完整终端集成码(OSC 133/633):配合 kitty 等更精确地区分提示符/命令输出
+# 加载 flyline
+if ! enable flyline 2>/dev/null; then
+  enable -f /usr/lib/bash/libflyline.so flyline 2>/dev/null
+fi
+
+# ============ flyline 配置（每会话生效） ============
+# 完整终端集成码（OSC 133/633）：配合 kitty 等更精确地区分提示符/命令输出
 flyline --send-shell-integration-codes full
 
-# 提示符分隔线:把上一条命令的输出与新提示符隔开(灰细线)
+# 提示符分隔线：把上一条命令的输出与新提示符隔开（灰细线）
 PROMPT_RULER=$'\e[90m───\e[0m'
 
 # 右提示符(默认关闭;想要右侧显示时间就取消注释)
