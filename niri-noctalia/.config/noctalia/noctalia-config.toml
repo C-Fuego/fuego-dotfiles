@@ -9,26 +9,34 @@ tint_intensity = 0.0
 order = ["bar"]
 
 [bar.bar]
-background_opacity = 0.0
+background_opacity = 0.8
 border_width = 0.0
-capsule = true
+capsule = false
 capsule_border = "outline"
 capsule_foreground = "secondary"
-capsule_opacity = 0.79
-capsule_padding = 10.0
-capsule_radius = 80
-capsule_thickness = 0.95999998226761818
+capsule_opacity = 0.5
+capsule_padding = 3.0
+capsule_radius = 0
+capsule_thickness = 1.0
+compositor_blur = true
+concave_edge_corners = false
 enabled = true
+hover_highlight = true
+radius = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+radius_top_left = 0
+radius_top_right = 0
 panel_overlap = 12
 font_family = "JetBrains Maple Mono"
-margin_ends = 14
-margin_edge = 10
+margin_ends = 0
+margin_edge = 0
 scale = 1.1
 shadow = false
 end = ["media", "tray", "fuego/we:we", "volume", "notifications", "session"]
 center = ["ray/echolyrics:echolyrics", "clock"]
 start = ["launcher", "workspaces", "active_window"]
-thickness = 36
+thickness = 26
 
 [battery.device."/org/freedesktop/UPower/devices/battery_hidpp_battery_0"]
 warning_threshold = 30
@@ -38,32 +46,22 @@ enable_ddcutil = true
 
 [desktop_widgets]
 schema_version = 2
-widget_order = ["desktop-widget-0000000000000003"]
+widget_order = []
 
 [desktop_widgets.grid]
 cell_size = 16
 major_interval = 4
 visible = true
 
-[desktop_widgets.widget.desktop-widget-0000000000000003]
-box_height = 0.0
-box_width = 0.0
-cx = 1280.0
-cy = 720.0
-output = "eDP-1"
-placement_height = 768.0
-placement_width = 1366.0
-rotation = 0.0
-type = "fancy_audio_visualizer"
-
-[desktop_widgets.widget.desktop-widget-0000000000000003.settings]
-background = false
-visualization_mode = "wave_rings"
-
 [dock]
 auto_hide = true
+concave_edge_corners = false
 enabled = true
-radius = 20
+radius = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+radius_top_left = 0
+radius_top_right = 0
 reserve_space = false
 show_dots = true
 
@@ -97,10 +95,10 @@ type = "login_box"
 [lockscreen_widgets.widget."lockscreen-login-box@HEADLESS-1".settings]
 background_color = "surface_variant"
 background_opacity = 0.88
-background_radius = 12.0
+background_radius = 0.0
 center_password_text = false
 input_opacity = 1.0
-input_radius = 6.0
+input_radius = 0.0
 layout = "regular"
 show_caps_lock = true
 show_keyboard_layout = true
@@ -124,10 +122,10 @@ type = "login_box"
 [lockscreen_widgets.widget."lockscreen-login-box@WL-1".settings]
 background_color = "surface_variant"
 background_opacity = 0.88
-background_radius = 12.0
+background_radius = 0.0
 center_password_text = false
 input_opacity = 1.0
-input_radius = 6.0
+input_radius = 0.0
 layout = "regular"
 show_caps_lock = true
 show_keyboard_layout = true
@@ -151,10 +149,10 @@ type = "login_box"
 [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
 background_color = "surface_variant"
 background_opacity = 0.88
-background_radius = 12.0
+background_radius = 0.0
 center_password_text = false
 input_opacity = 1.0
-input_radius = 6.0
+input_radius = 0.0
 layout = "regular"
 show_caps_lock = true
 show_keyboard_layout = true
@@ -205,6 +203,7 @@ auto_locate = true
 enabled = ["noctalia/notes", "fuego/we"]
 
 [shell]
+corner_radius_scale = 0.0
 font_family = "JetBrains Maple Mono"
 niri_overview_type_to_launch_enabled = true
 password_style = "random"
@@ -218,8 +217,13 @@ auto_sync = true
 privilege_command = "pkexec"
 
 [shell.panel]
-control_center_placement = "floating"
+control_center_placement = "attached"
 control_center_position = "top_right"
+open_near_click_control_center = true
+open_near_click_launcher = true
+open_near_click_session = true
+open_near_click_clipboard = true
+open_near_click_wallpaper = true
 transparency_mode = "soft"
 wallpaper_placement = "floating"
 wallpaper_position = "center"
@@ -286,6 +290,15 @@ transition_on_startup = true
 
 [widget.active_window]
 min_length = 0
+
+[widget.workspaces]
+style = "regular"
+capsule_radius = 0
+active_pill_size = 1.0
+inactive_pill_size = 1.0
+focused_color = "primary"
+occupied_color = "#00000000"
+empty_color = "#00000000"
 
 [widget.clock]
 format = "{:%b%d日 周%a %H:%M}"
