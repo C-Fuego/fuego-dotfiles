@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+#
+# umbriel-pick
+# 迁移自 niri-pick：提取当前焦点/所选窗口信息或吸取屏幕颜色，并复制到剪贴板
+# 适配 Umbriel：使用 `umbriel focused-window --json` / `umbriel windows --json`
+#
+# 用法: umbriel-pick [menu|focus|all|title|appid|pid|hex|rgb]
+
+IS_ZH=false
+if locale 2>/dev/null | grep -iq "zh"; then
+    IS_ZH=true
+elif echo "${LANG} ${LC_ALL} ${LC_MESSAGES}" | grep -iq "zh"; then
+    IS_ZH=true
+fi
+
+if [[ "$IS_ZH" == true ]]; then
+    STR_ERR_TITLE="缺失依赖"
+    STR_MENU_TITLE="选择并复制:"
+    STR_MENU_WIN_ALL="完整信息"
+    STR_MENU_WIN_TITLE="标题"
+    STR_MENU_WIN_APPID="App ID"
+    STR_MENU_WIN_PID="PID"
+    STR_MENU_COLOR_HEX="HEX"
+    STR_MENU_COLOR_RGB="RGB"
+    LBL_WIN_ALL="窗口完整信息"
+    LBL_WIN_TITLE="窗口标题"
+    LBL_WIN_APPID="窗口 App ID"
+    LBL_WIN_PID="窗口 PID"
+    LBL_COLOR_HEX="颜色 HEX"
+    LBL_COLOR_RGB="颜色 RGB"
+    STR_NOTIFY_SUCC_TITLE="复制成功"
+    STR_NOTIFY_SUCC_MSG="已复制 %s 到剪贴板:\n%s"
+    STR_CANCELLED="操作已取消。"
+    STR_ERR_NOT_FOUND="未获取到有效内容。"
+    STR_ERR_CMD="未知命令"
+else
+    STR_ERR_TITLE="Missing Dependency"
+    STR_MENU_TITLE="Copy:"
+    STR_MENU_WIN_ALL="Raw Info"
+    STR_MENU_WIN_TITLE="Title"
+    STR_MENU_WIN_APPID="App ID"
+    STR_MENU_WIN_PID="PID"
+    STR_MENU_COLOR_HEX="HEX"
+    STR_MENU_COLOR_RGB="RGB"
+    LBL_WIN_ALL="Window Info"
+    LBL_WIN_TITLE="Window Title"
+    LBL_WIN_APPID="Window App ID"
+    LBL_WIN_PID="Window PID"
+    LBL_COLOR_HEX="Color HEX"
+    LBL_COLOR_RGB="Color RGB"
+    STR_NOTIFY_SUCC_TITLE="Copied Successfully"
+    STR_NOTIFY_SUCC_MSG="Copied %s to clipboard:\n%s"
+    STR_CANCELLED="Operation cancelled."
+    STR_ERR_NOT_FOUND="No valid content captured."
+    STR_ERR_CMD="Unknown command"
+fi
+
+show_notification() {
+    local title="$1" msg="$2" icon="${3:-edit-copy}"
+    command -v notify-send &>/dev/null && notify-send "$title" "$msg" -a "umbriel-pick" -i "$icon"
+}
+show_error() {
+    local msg="$1"
+    command -v notify-send &>/dev/null && notify-send "$STR_ERR_TITLE" "$msg" -u critical -a "umbriel-pick" -i "dialog-error"
+    echo -e "\e[31mError: $msg\e[0m" >&2
+}
+
+check_dependencies() {
+    local action="$1" missing=()
+    command -v wl-copy &>/dev/null || missing+=("wl-clipboard")
+    command -v jq      &>/dev/null || missing+=("jq")
+    if [[ "$action" == "menu" || "$action" == "focus" ]]; then
+        if ! command -v fuzzel &>/dev/null && ! command -v rofi &>/dev/null; then
+            missing+=("fuzzel/rofi")
+        fi
+    fi
+    if [[ ${#missing[@]} -gt 0 ]]; then
+        show_error "$(IFS=', '; echo "${missing[*]}")"; exit 1
+    fi
+}
+
+copy_to_clipboard() { echo -n "$1" | wl-copy; }
+
+run_menu() {
+    local prompt="$1"; shift
+    local input_str=$(printf "%s\n" "$@")
+    if command -v fuzzel &>/dev/null; then
+        echo "$input_str" | fuzzel --dmenu --prompt "$prompt " --index
+    elif command -v rofi &>/dev/null; then
+        echo "$input_str" | rofi -dmenu -p "$prompt" -format i
+    fi
+}
+
+ACTION="menu"
+
+if [[ $# -gt 0 ]]; then
+    case "$1" in
+        help|-h|--help) ACTION="help" ;;
+        menu|focus|all|title|appid|pid|hex|rgb) ACTION="$1" ;;
+        *) echo -e "\e[31m$STR_ERR_CMD: $1\e[0m" >&2; ACTION="help" ;;
+    esac
+fi
+
+if [[ "$ACTION" == "help" ]]; then
+    echo "用法: umbriel-pick [命令]"
+    echo "  menu / focus / all / title / appid / pid / hex / rgb / help"
+    exit 0
+fi
+
+check_dependencies "$ACTION"
+
+# 通过 fuzzel 从窗口列表中选一个窗口 id
+pick_window_id() {
+    local list
+    list=$(umbriel windows --json 2>/dev/null | jq -r '.[] | "\(.id)\t\(.app_id)\t\(.title)"')
+    [[ -z "$list" ]] && return 1
+    local sel
+    sel=$(printf "%s\n" "$list" | awk -F'\t' '{print $2"  —  "$3"\t"$1}' \
+          | { if command -v fuzzel &>/dev/null; then fuzzel --dmenu --prompt "窗口: "; else rofi -dmenu -p "窗口: "; fi; })
+    [[ -z "$sel" ]] && return 1
+    printf '%s' "$sel" | awk -F'\t' '{print $NF}'
+}
+
+# 取窗口信息 JSON（根据 SOURCE）
+get_window_json() {
+    if [[ "$SOURCE" == "focused-window" ]]; then
+        umbriel focused-window --json 2>/dev/null
+    else
+        local id; id=$(pick_window_id) || return 1
+        [[ -z "$id" ]] && return 1
+        umbriel windows --json 2>/dev/null | jq -c --arg id "$id" '.[] | select((.id|tostring)==$id)'
+    fi
+}
+
+# 菜单
+if [[ "$ACTION" == "menu" ]]; then
+    main_items=("$STR_MENU_WIN_ALL" "$STR_MENU_WIN_TITLE" "$STR_MENU_WIN_APPID" "$STR_MENU_WIN_PID" "$STR_MENU_COLOR_HEX" "$STR_MENU_COLOR_RGB")
+    selected_idx=$(run_menu "$STR_MENU_TITLE" "${main_items[@]}")
+    [[ $? -ne 0 || -z "$selected_idx" ]] && { echo "$STR_CANCELLED"; exit 0; }
+    case "$selected_idx" in
+        0) ACTION="all" ;; 1) ACTION="title" ;; 2) ACTION="appid" ;; 3) ACTION="pid" ;;
+        4) ACTION="hex" ;; 5) ACTION="rgb" ;;
+    esac
+    SOURCE="pick-window"
+elif [[ "$ACTION" == "focus" ]]; then
+    _focused=$(umbriel focused-window --json 2>/dev/null)
+    [[ -z "$_focused" || "$_focused" == *'"err"'* ]] && exit 0
+    focus_items=("$STR_MENU_WIN_ALL" "$STR_MENU_WIN_TITLE" "$STR_MENU_WIN_APPID" "$STR_MENU_WIN_PID")
+    selected_idx=$(run_menu "$STR_MENU_TITLE" "${focus_items[@]}")
+    [[ $? -ne 0 || -z "$selected_idx" ]] && { echo "$STR_CANCELLED"; exit 0; }
+    case "$selected_idx" in
+        0) ACTION="all" ;; 1) ACTION="title" ;; 2) ACTION="appid" ;; 3) ACTION="pid" ;;
+    esac
+    SOURCE="focused-window"
+else
+    SOURCE="focused-window"
+fi
+
+value=""; label=""
+if [[ "$ACTION" =~ ^(all|title|appid|pid)$ ]]; then
+    json=$(get_window_json) || { echo "$STR_CANCELLED"; exit 0; }
+    [[ -z "$json" ]] && { echo "$STR_CANCELLED"; exit 0; }
+    case "$ACTION" in
+        all)   value="$json";                                        label="$LBL_WIN_ALL" ;;
+        title) value=$(jq -r '.title // ""' <<<"$json");             label="$LBL_WIN_TITLE" ;;
+        appid) value=$(jq -r '.app_id // ""' <<<"$json");            label="$LBL_WIN_APPID" ;;
+        pid)   value=$(jq -r '.pid // ""' <<<"$json");               label="$LBL_WIN_PID" ;;
+    esac
+elif [[ "$ACTION" =~ ^(hex|rgb)$ ]]; then
+    # Umbriel 无原生吸色；优先 hyprpicker，其次 hyprpicker/grim 组合兜底
+    if command -v hyprpicker &>/dev/null; then
+        if [[ "$ACTION" == "rgb" ]]; then
+            raw_val=$(hyprpicker --format rgb -n 2>/dev/null)
+            value="rgb(${raw_val// /, })"; label="$LBL_COLOR_RGB"
+        else
+            value=$(hyprpicker --format hex -n 2>/dev/null); label="$LBL_COLOR_HEX"
+        fi
+    else
+        show_error "未安装 hyprpicker，无法吸色" ; exit 1
+    fi
+    [[ -z "$value" ]] && { echo "$STR_CANCELLED"; exit 0; }
+fi
+
+[[ -z "$value" ]] && { show_error "$STR_ERR_NOT_FOUND"; exit 1; }
+copy_to_clipboard "$value"
+notify_msg=$(printf "$STR_NOTIFY_SUCC_MSG" "$label" "$value")
+show_notification "$STR_NOTIFY_SUCC_TITLE" "$notify_msg"
+echo -e "\e[32m✔ ${label}: \n\e[1m$value\e[0m\e[0m"

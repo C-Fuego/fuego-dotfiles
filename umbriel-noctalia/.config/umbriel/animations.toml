@@ -1,0 +1,52 @@
+# ==============================================================================
+# 动画（迁移自 niri animations.kdl，套用 Nyxuri 风格）
+#
+# niri 的 spring(damping-ratio, stiffness) -> Umbriel curve = "spring:<damping>,<stiffness>"
+# niri 的 duration-ms + curve(ease-out-expo/quad) -> Umbriel 内建曲线或贝塞尔
+#    ease-out-expo  ≈ 0.16,1,0.3,1
+#    ease-out-quad  ≈ 0.25,0.46,0.45,0.94
+# ==============================================================================
+
+[animation]
+enabled = true
+
+# niri: workspace-switch { spring damping-ratio=0.8 stiffness=523 }
+[animation.workspaces]
+enabled = true
+style = "slide"
+curve = "spring:0.8,523"
+
+# niri: window-open { duration-ms 150; curve "ease-out-expo" }
+[animation.windows_in]
+enabled = true
+duration_ms = 150
+curve = "0.16,1,0.3,1"
+style = "popin"
+scale = 0.95
+
+# niri: window-close { duration-ms 150; curve "ease-out-quad" }
+[animation.windows_out]
+enabled = true
+duration_ms = 150
+curve = "0.25,0.46,0.45,0.94"
+style = "popin"
+scale = 0.95
+
+# niri: horizontal-view-movement { spring 0.85, 423 } + window-movement { spring 0.75, 323 }
+# Umbriel 中窗口移动/重排统一走 windows_move
+[animation.windows_move]
+enabled = true
+curve = "spring:0.8,373"
+
+# niri: window-resize { spring 0.85, 423 }
+[animation.windows_resize]
+enabled = true
+curve = "spring:0.85,423"
+
+# niri: overview-open-close { spring 0.85, 800 }
+[animation.overview]
+enabled = true
+curve = "spring:0.85,800"
+workspace_curve = "spring:0.85,800"
+
+# niri: config-notification-open-close / screenshot-ui-open 在 Umbriel 无对应事件，略去。

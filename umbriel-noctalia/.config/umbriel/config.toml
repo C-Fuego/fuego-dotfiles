@@ -1,0 +1,68 @@
+# ==============================================================================
+# Umbriel 主配置（迁移自 niri）
+#
+# 对应 niri 的 config.kdl：这里只做“汇总 + 全局设置”，
+# 各功能分块通过 [include] 引入，布局尽量还原 ~/.config/niri/ 的拆分方式。
+#
+#   原 niri 文件             ->  本目录文件
+#   ------------------------------------------------
+#   monitor.kdl              ->  monitor.toml       (output.*)
+#   environment.kdl          ->  environment.toml   (environment / input.cursor)
+#   input.kdl                ->  input.toml         (input.*)
+#   binds.kdl                ->  binds.toml         (keybinds)
+#   supertab.kdl             ->  binds.toml         (recent-windows -> window-focus-last 等)
+#   windowrules.kdl          ->  windowrules.toml   (window_rule / layer_rule / layout)
+#   animations.kdl           ->  animations.toml    (animation.*)
+#   blur.kdl                 ->  appearance.toml    (appearance.blur / colors.overview)
+#   noctalia.kdl             ->  appearance.toml    (colors.* 边框/标签色)
+#   spawn.kdl                ->  config.toml        (general.autostart)
+#   config.kdl 顶层杂项       ->  config.toml        (hotcorners / prefer-no-csd / 等)
+#
+# 校验：umbriel config validate -c ~/.config/umbriel/config.toml
+# ==============================================================================
+
+[include]
+files = [
+    "monitor.toml",
+    "environment.toml",
+    "input.toml",
+    "windowrules.toml",
+    "animations.toml",
+    "appearance.toml",
+    "binds.toml",
+]
+
+# 可选：由 noctalia(nwg 主题/壁纸)生成的取色文件（对应 niri 里 include "noctalia.kdl"）
+[include.optional]
+files = [
+  "noctalia.toml",
+]
+
+# ==============================================================================
+# General
+# ==============================================================================
+[general]
+# niri 主键为 Super
+mod_key = "Super"
+# niri 开机自启（原 spawn.kdl），集中到脚本，Umbriel autostart 一次启动、需重启生效
+autostart = [
+    "~/.config/umbriel/scripts/autostart.sh",
+]
+# niri: prefer-no-csd
+# （Umbriel 无 prefer-no-csd 键，改为 decoration 相关；见 appearance.toml）
+# niri: hotkey-overlay { skip-at-startup }  —— Umbriel 用 cheatsheet，启动显示见 show_cheatsheet
+# niri 里 skip-at-startup 表示不自动弹出；这里保持不自动弹：
+show_cheatsheet = false
+
+# ==============================================================================
+# 启动命令（dbus/portal 环境、inotify 守护、壁纸取色、EasyEffects 等）
+# 全部集中到 scripts/autostart.sh，由 [general] autostart 调用。
+# ==============================================================================
+
+# ==============================================================================
+# 概览热角（原 config.kdl: gestures { hot-corners { top-left } }）
+# ==============================================================================
+[hot_corners.top_left]
+enabled = true
+delay_ms = 500
+action = "overview-open"

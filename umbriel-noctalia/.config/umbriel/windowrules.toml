@@ -1,0 +1,334 @@
+# ==============================================================================
+# 窗口规则 / 层规则 / 布局（迁移自 niri windowrules.kdl）
+#
+# Umbriel 的 window_rule 按出现顺序合并，后值覆盖前值。
+# 规则列表用 [[window_rule]] / [[layer_rule]] 收集。
+# 参考：https://docs.noctalia.dev/umbriel/window-rules/
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 全局：圆角、裁剪、透明度、模糊
+# niri window-rule { geometry-corner-radius 12; clip-to-geometry true;
+#                    draw-border-with-background false; opacity 0.9;
+#                    background-effect { blur true; xray false } }
+# ------------------------------------------------------------------------------
+[[window_rule]]
+corner_radius = 12
+opacity = 0.9
+blur = true
+
+# niri: 全局透明度 0.9（裸 window-rule）
+[[window_rule]]
+opacity = 0.9
+
+# niri: 失焦窗口 0.85（match is-focused=false）
+[[window_rule]]
+match.is_focused = false
+opacity = 0.85
+
+# ------------------------------------------------------------------------------
+# Noctalia 浮动窗口（原 window-rule app-id dev.noctalia.Noctalia open-floating）
+# ------------------------------------------------------------------------------
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
+
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+# ------------------------------------------------------------------------------
+# org.gnome.* 圆角
+# ------------------------------------------------------------------------------
+[[window_rule]]
+match.app_id = ".*gnome.*"
+corner_radius = 12
+
+# ------------------------------------------------------------------------------
+# 终端窗口不画边框到背景（niri draw-border-with-background false）
+# Umbriel 无对应键；用 border_width = 0 近似“无内描边”
+# ------------------------------------------------------------------------------
+[[window_rule]]
+match.app_id = [
+    "^org\\.wezfurlong\\.wezterm$",
+    "^Alacritty$",
+    "^zen$",
+    "^com\\.mitchellh\\.ghostty$",
+    "^kitty$",
+]
+border_width = 0
+
+# ------------------------------------------------------------------------------
+# 控制中心 / 音频 / 网络：半宽、非浮动
+# ------------------------------------------------------------------------------
+[[window_rule]]
+match.app_id = ["^gnome-control-center$", "^pavucontrol$", "^nm-connection-editor$"]
+default_scrolling_extent = 0.5
+default_floating = false
+
+# ------------------------------------------------------------------------------
+# 以浮动打开的小工具
+# ------------------------------------------------------------------------------
+[[window_rule]]
+match.app_id = [
+    "^org\\.gnome\\.Calculator$",
+    "^gnome-calculator$",
+    "^galculator$",
+    "^blueman-manager$",
+    "^org\\.gnome\\.Nautilus$",
+    "^xdg-desktop-portal$",
+]
+default_floating = true
+
+# Steam 通知 toast：右下角定位
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^notificationtoasts_\\d+_desktop$"
+default_position = { x = 10, y = 10, anchor = "bottom_right" }
+
+# 画中画 / zoom 浮动
+[[window_rule]]
+match.app_id = "^firefox$"
+match.title = "^Picture-in-Picture$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^zoom$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^org\\.quickshell$"
+default_floating = true
+
+# wine 浮动、满宽、无边框
+[[window_rule]]
+match.app_id = "^wine$"
+default_floating = true
+default_scrolling_extent = 1.0
+border_width = 0
+
+# ------------------------------------------------------------------------------
+# 特定应用美化（blur + opacity）
+# ------------------------------------------------------------------------------
+[[window_rule]]
+match.app_id = "^org\\.pwmt\\.zathura$"
+opacity = 0.8
+blur = true
+
+[[window_rule]]
+match.app_id = "^codium$"
+opacity = 0.85
+blur = true
+
+[[window_rule]]
+match.app_id = "^steam$"
+opacity = 0.9
+blur = true
+
+[[window_rule]]
+match.app_id = "^obsidian$"
+opacity = 0.9
+blur = true
+
+[[window_rule]]
+match.app_id = "^app\\.zen_browser\\.zen$"
+border_width = 0
+blur = true
+
+[[window_rule]]
+match.app_id = "^org\\.gnome\\.Nautilus$"
+border_width = 0
+blur = true
+
+# imv 浮动
+[[window_rule]]
+match.app_id = "^imv$"
+default_floating = true
+
+# Steam 好友列表：窄栏
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^(Friends List|好友列表)$"
+default_scrolling_extent = 0.20
+
+# shorinclip 剪贴板 TUI：固定尺寸 + 顶部浮动
+[[window_rule]]
+match.app_id = "^shorinclip$"
+default_floating = true
+default_floating_size_px = { width = 625, height = 700 }
+default_position = { x = 0, y = 18, anchor = "top" }
+
+# ------------------------------------------------------------------------------
+# 以浮动打开的一批软件
+# ------------------------------------------------------------------------------
+[[window_rule]]
+match.app_id = [
+    "^com\\.gabm\\.satty$",
+    "^media_info$",
+    "^video2gif$",
+    "^floating-term$",
+    "^nm-connection-editor$",
+    "^niri-quick-switch$",
+    "^blueberry\\.py$",
+    "^blueman-manager$",
+    "^flameshot$",
+    "^com\\.github\\.hluk\\.copyq$",
+    "^be\\.alexandervanhee\\.gradia$",
+    "^org\\.pulseaudio\\.pavucontrol$",
+    "^org\\.gnome\\.clocks$",
+    "^fcitx$",
+    "^org\\.gnome\\.FileRoller$",
+    "^thunar$",
+    "^waypaper$",
+    "^clipse-gui$",
+    "^btrfs-assistant$",
+    "^markpix$",
+    "^better_control\\.py$",
+    "^niri-hotkey-menu$",
+]
+match.title = [
+    "^Picture-in-Picture$",
+    "^Fcitx5 Input Window$",
+    "^文件操作进度$",
+    "^群聊的聊天记录$",
+    "^聊天记录$",
+    "^群相册$",
+    "^日历$",
+    "^重命名$",
+    "^Steam 设置$",
+    "^另存为$",
+    "^音量控制$",
+    "^时钟$",
+    "^蓝牙$",
+]
+default_floating = true
+
+# 开启后不聚焦
+[[window_rule]]
+match.app_id = "^QQ$"
+match.title = ["^资料卡$", "^天气$"]
+default_focused = false
+
+# 快速终端
+[[window_rule]]
+match.app_id = "^quickterminal$"
+default_floating = true
+default_position = { x = 20, y = 20, anchor = "top" }
+
+# bluetui / impala 固定 800x800
+[[window_rule]]
+match.app_id = ["^bluetui$", "^impala$"]
+default_floating = true
+default_floating_size_px = { width = 800, height = 800 }
+
+# clipse 固定 625x700
+[[window_rule]]
+match.app_id = "^clipse$"
+default_floating = true
+default_floating_size_px = { width = 625, height = 700 }
+
+# waydroid / gsr ui
+[[window_rule]]
+match.title = "^gsr ui$"
+match.app_id = "^waydroid$"
+default_fullscreen = true
+default_floating = true
+border_width = 0
+shadow = false
+
+# 图片预览/视频播放器：不透明、浮动
+[[window_rule]]
+match.title = ["^图片查看器$", "^画中画$", "^图片和视频$", "^视频播放器$"]
+default_floating = true
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = ["^mpv$", "^celluloid$"]
+opacity = 1.0
+
+# ------------------------------------------------------------------------------
+# 游戏专属：满不透明、无模糊、无边框
+# ------------------------------------------------------------------------------
+[[window_rule]]
+match.app_id = ["^steam_app_.*$", "^gamescope$", "^wine$"]
+# RE2 不支持 (?i)；用字符类显式大小写
+match.title = "[Gg]enshin [Ii]mpact|[Zz]enless [Zz]one [Zz]ero|[Vv]ictoria 3|[Mm]inecraft|[Ee]ndfield"
+opacity = 1.0
+blur = false
+border_width = 0
+
+# 画中画（浏览器）
+[[window_rule]]
+match.app_id = ["^firefox$", "^zen$"]
+match.title = ["^画中画$", "^Picture-in-Picture$"]
+default_floating = true
+opacity = 1.0
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+# mpv / kdenlive 不透明
+[[window_rule]]
+match.app_id = "^mpv$"
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = "^org\\.kde\\.kdenlive$"
+opacity = 1.0
+
+# Ente-Auth 固定尺寸
+[[window_rule]]
+match.app_id = "^io\\.ente\\.auth$"
+default_floating = true
+default_floating_size_px = { width = 532, height = 925 }
+
+# 浏览器：满宽
+[[window_rule]]
+match.app_id = "^([Ff]irefox(-nightly|-developer-edition|-beta|-esr)?|org\\.mozilla\\.firefox(\\.(DeveloperEdition|Nightly|Beta))?|app\\.zen_browser(\\.(zen|alpha|beta|twilight))?|librewolf(-default)?|waterfox|floorp)$"
+default_scrolling_extent = 1.0
+
+[[window_rule]]
+match.app_id = "^(helium|chromium|chromium-browser|chromium-freeworld|google-chrome|google-chrome-stable|brave|brave-browser|vivaldi|vivaldi-stable|opera|microsoft-edge|microsoft-edge-stable|ungoogled-chromium|thorium|thorium-browser)$"
+default_scrolling_extent = 1.0
+
+# 终端：满宽
+[[window_rule]]
+match.app_id = "^(kitty|alacritty|com\\.mitchellh\\.ghostty|org\\.wezfurlong\\.wezterm|foot|footclient|urxvt|st|konsole|gnome-terminal|xfce4-terminal)$"
+default_scrolling_extent = 1.0
+
+# ==============================================================================
+# 层规则（layer-rule）
+# ==============================================================================
+
+# noctalia 概览 / 壁纸 / quickshell 放进背景
+[[layer_rule]]
+match.namespace = "^noctalia-overview"
+
+[[layer_rule]]
+match.namespace = "^noctalia-wallpaper"
+
+[[layer_rule]]
+match.namespace = "^quickshell$"
+
+# noctalia 状态栏：不透明、直角、无模糊
+[[layer_rule]]
+match.namespace = "^noctalia-bar-bar$"
+
+# ==============================================================================
+# 布局（layout）
+# ==============================================================================
+[layout]
+# niri: background-color transparent（Umbriel 无对应键）
+gap = 12
+# niri: center-focused-column "never"
+# （Umbriel 用 layout.scrolling.center_focused）
+# niri: preset-column-widths { 0.33333 0.5 0.66667 }
+extent_presets = [0.33333, 0.5, 0.66667]
+# niri: default-column-width { proportion 0.5 }
+# niri: always-center-single-column
+
+[layout.scrolling]
+center_focused = "never"
+default_extent_fraction = 0.5
+
+# niri: focus-ring { off } -> Umbriel 边框宽度即焦点环，统一在 appearance 里设

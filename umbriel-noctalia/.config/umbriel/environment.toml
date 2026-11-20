@@ -1,0 +1,37 @@
+# ==============================================================================
+# 环境变量与光标（迁移自 niri environment.kdl）
+#
+# 注意：Umbriel 拥有 WAYLAND_DISPLAY / DISPLAY / XDG_CURRENT_DESKTOP /
+#       XDG_SESSION_TYPE 等会话变量，不能在此覆盖，故已略去。
+# ==============================================================================
+
+[environment]
+# 界面语言
+LANGUAGE = "zh_CN:en"
+LANG = "zh_CN.UTF-8"
+# 输入法
+XMODIFIERS = "@im=fcitx"
+GTK_IM_MODULE = ""
+# Qt 主题与 Wayland
+QT_QPA_PLATFORMTHEME = "qt6ct"
+QT_QPA_PLATFORMTHEME_QT6 = "qt6ct"
+QT_QPA_PLATFORM = "wayland"
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
+# Noctalia (Quickshell) 图标主题
+QS_ICON_THEME = "Papirus"
+# 默认文本编辑器
+EDITOR = "nvim"
+# Electron 走 Wayland
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+# GTK 渲染器（N 卡双显卡防卡顿，A/I 卡可注释掉）
+# GSK_RENDERER = "gl"
+
+# NVIDIA 专用（当前 nouveau，注释掉）
+# GBM_BACKEND = "nvidia-drm"
+# __GLX_VENDOR_LIBRARY_NAME = "nvidia"
+# LIBVA_DRIVER_NAME = "nvidia"
+
+# 光标主题（原 environment.kdl: cursor { xcursor-theme/xcursor-size }）
+[input.cursor]
+theme = "Adwaita"
+size = 24

@@ -1,0 +1,31 @@
+# ==============================================================================
+# 输入设备（迁移自 niri input.kdl）
+# ==============================================================================
+
+[input.keyboard]
+# niri: xkb（使用系统默认布局）
+# layout = "us"
+# niri: numlock
+numlock_toggle = true
+
+[input.touchpad]
+# niri: tap
+tap = true
+# niri: dwt（打字时禁用触摸板）
+disable_while_typing = true
+# niri: drag true
+tap_and_drag = true
+# niri: drag-lock
+drag_lock = "sticky"
+# niri: accel-speed 0.3
+sensitivity = 0.3
+# niri: scroll-factor 1.0
+scroll_factor = 1.0
+# 自然滚动：双指上推 → 内容上移（触屏/macOS 习惯）
+natural_scroll = true
+
+[input.mouse]
+# niri: accel-speed -0.72
+sensitivity = -0.72
+
+# niri: trackpoint（内建默认，无需额外配置）

@@ -1,0 +1,63 @@
+# ==============================================================================
+# 外观：模糊 / 概览 / 颜色（迁移自 niri blur.kdl + noctalia.kdl + layout 外观部分）
+# ==============================================================================
+
+# niri blur.kdl: passes 3; offset 2.3; noise 0.001; saturation 2
+[appearance.blur]
+enabled = true
+passes = 3
+radius = 5
+noise = 0.001
+# niri saturation 2 超出 Umbriel 上限 2.0 的语义边界，取 2.0
+saturation = 2.0
+# niri offset 2.3 无直接对应；Umbriel 用 radius 控制扩散
+
+# niri: prefer-no-csd -> Umbriel 默认 prefer_no_csd = true，无需设置
+
+# niri layout: 圆角 12；焦点环宽度 0（focus-ring off）
+# 注意：以下为 [appearance] 顶层键（必须在 [appearance.blur] 之前或其他顶层段）
+[appearance]
+corner_radius = 12
+border_width = 0
+
+# niri layout: shadow { on; softness 10; spread 4; color "#00000070" }
+[appearance.shadow]
+enabled = true
+softness = 10
+offset_x = 0
+offset_y = 0
+
+# ==============================================================================
+# 颜色（迁移自 niri noctalia.kdl + windowrules.kdl 的 layout 配色）
+# 注意：noctalia 会通过 ~/.config/umbriel/noctalia.toml 动态覆盖主色；
+#       这里给出静态兜底值。
+# ==============================================================================
+[colors]
+# niri overview: backdrop-color "#4c566a90"
+# （概览背景色）
+insert_hint = "#9bcbfa80"
+shadow = "#00000070"
+
+[colors.border]
+# noctalia.kdl: focus-ring/border active-color #9bcbfa, inactive #101418, urgent #ffb4ab
+focused = "#9bcbfaff"
+unfocused = "#101418ff"
+outer = "#101418ff"
+
+[colors.overview]
+# niri overview backdrop "#4c566a90"
+background_tint = "#4c566a90"
+badge = "#9bcbfaff"
+workspace_background = "#101418ff"
+
+[colors.tab_bar]
+# noctalia.kdl: tab-indicator active #9bcbfa, inactive #0d4a73, urgent #ffb4ab
+active = "#9bcbfaff"
+active_unfocused = "#0d4a73ff"
+urgent = "#ffb4abff"
+
+[colors.title_bar]
+# 与 noctalia 主色一致（如需可被 noctalia.toml 覆盖）
+maximize = "#9bcbfaff"
+close = "#ffb4abff"
+minimize = "#f5c96bff"

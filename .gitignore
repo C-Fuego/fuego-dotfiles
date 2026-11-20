@@ -6,3 +6,15 @@
 __pycache__/
 
 # 需要保留但有更清深需求的按需调整
+
+# 主题同步动态生成的取色数据（每次换主题都会变，不入库）
+umbriel-noctalia/.config/umbriel/noctalia.toml
+umbriel-noctalia/.config/gtk-3.0/gtk.css
+umbriel-noctalia/.config/gtk-3.0/noctalia.css
+umbriel-noctalia/.config/gtk-4.0/gtk.css
+umbriel-noctalia/.config/gtk-4.0/gtk-dark.css
+umbriel-noctalia/.config/gtk-4.0/noctalia.css
+umbriel-noctalia/.config/fuzzel/themes/noctalia
+umbriel-noctalia/.config/nvim/colors/noctalia.lua
+umbriel-noctalia/.config/nvim/lua/plugins/noctalia.lua
+umbriel-noctalia/.config/fastfetch/themes/noctalia.jsonc

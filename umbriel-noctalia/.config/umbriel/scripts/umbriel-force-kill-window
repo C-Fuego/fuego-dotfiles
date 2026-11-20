@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+#
+# umbriel-force-kill-window
+# 迁移自 niri-force-kill-window：强制结束 (SIGKILL) 窗口，支持单选/进程树
+# 适配 Umbriel：使用 `umbriel focused-window --json` 获取 PID
+#   - 无参数：强杀当前焦点窗口进程
+#   - -f/--family：从焦点窗口进程向上溯源到应用根，再整棵子树强杀
+#
+# 说明：Umbriel 原生也有 `window-kill`（关闭聚焦窗口的客户端），
+#       但本脚本保留了“进程树”与 XWayland PID 解析能力。
+
+KILL_FAMILY=false
+SHOW_HELP=false
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        -f|--family) KILL_FAMILY=true ;;
+        -h|--help) SHOW_HELP=true ;;
+        *) echo "Unknown option: $1"; exit 1 ;;
+    esac
+    shift
+done
+
+if [[ "${LANG}" == zh_* ]]; then
+    STR_HELP="用法: umbriel-force-kill-window [选项]
+
+强制结束 (SIGKILL) 当前聚焦窗口对应的进程。
+
+选项:
+  -f, --family   结束该窗口及其关联的整个进程树
+  -h, --help     显示此帮助信息"
+    STR_ERR_DEP_TITLE="依赖缺失"
+    STR_ERR_INFO_TITLE="获取信息失败"
+    STR_ERR_INFO_MSG="无法获取窗口或进程信息。"
+    STR_SUCC_TITLE="强制结束 (%s)"
+    STR_SUCC_MSG_SINGLE="应用: %s\n已终止目标窗口进程 (PID: %s)。"
+    STR_SUCC_MSG_FAMILY="应用: %s\n进程树已清理: 成功终止 %s 个相关进程。"
+    STR_UNKNOWN_APP="未知应用"
+else
+    STR_HELP="Usage: umbriel-force-kill-window [OPTIONS]
+
+Force kill (SIGKILL) the process of the currently focused window.
+
+Options:
+  -f, --family   Kill the entire process tree of the window
+  -h, --help     Show this help message"
+    STR_ERR_DEP_TITLE="Missing Dependency"
+    STR_ERR_INFO_TITLE="Info Error"
+    STR_ERR_INFO_MSG="Could not determine window or process information."
+    STR_SUCC_TITLE="Force Killed (%s)"
+    STR_SUCC_MSG_SINGLE="App: %s\nTarget window process (PID: %s) terminated."
+    STR_SUCC_MSG_FAMILY="App: %s\nProcess tree cleaned: %s processes terminated."
+    STR_UNKNOWN_APP="Unknown App"
+fi
+
+[[ "$SHOW_HELP" == true ]] && { echo -e "$STR_HELP"; exit 0; }
+
+check_dependency() {
+    local cmd="$1" pkg="$2"
+    if ! command -v "$cmd" &>/dev/null; then
+        local msg="命令缺失: $cmd（请安装 $pkg）"
+        command -v notify-send &>/dev/null && notify-send "$STR_ERR_DEP_TITLE" "$msg" -u critical -i dialog-error
+        echo "$msg" >&2; exit 1
+    fi
+}
+check_dependency "umbriel" "umbriel"
+check_dependency "jq" "jq"
+
+notify_and_play() {
+    local title="$1" msg="$2"
+    command -v notify-send &>/dev/null && notify-send "$title" "$msg" -a "Window Killer" -i application-exit
+    command -v pw-play &>/dev/null && pw-play /usr/share/sounds/freedesktop/stereo/dialog-error.oga >/dev/null 2>&1 &
+}
+
+# 获取焦点窗口
+output=$(umbriel focused-window --json 2>/dev/null)
+if [[ -z "$output" || "$output" == *'"err"'* ]]; then exit 0; fi
+
+pid=$(jq -r '.pid // -1' <<<"$output")
+app_id=$(jq -r '.app_id // ""' <<<"$output")
+app_name="${app_id:-$STR_UNKNOWN_APP}"
+
+[[ -z "$pid" || "$pid" == "-1" ]] && exit 0
+if [[ ! -f "/proc/$pid/comm" ]]; then
+    command -v notify-send &>/dev/null && notify-send "$STR_ERR_INFO_TITLE" "$STR_ERR_INFO_MSG" -a "Window Killer" -i dialog-error
+    exit 1
+fi
+
+process_name=$(<"/proc/$pid/comm")
+proto_str="Wayland"
+[[ "${process_name,,}" == *"xwayland"* ]] && proto_str="XWayland"
+real_pid="$pid"
+
+if [[ "$KILL_FAMILY" == true ]]; then
+    app_root=$real_pid; current=$real_pid
+    while true; do
+        stat_file="/proc/$current/stat"
+        [[ -r "$stat_file" ]] || break
+        stat_content=$(<"$stat_file")
+        pname="${stat_content#*(}"; pname="${pname%)*}"
+        rest="${stat_content##*) }"; read -r _ ppid _ <<< "$rest"
+        [[ -z "$ppid" || "$ppid" == "1" || "$ppid" == "0" ]] && break
+        if [[ "$pname" =~ ^(systemd|umbriel|niri|bash|zsh|fish|tmux|screen|xwayland.*|sshd|login|init|sway|hyprland)$ ]]; then break; fi
+        app_root=$ppid; current=$ppid
+    done
+    get_descendants() { local p=$1; echo "$p"; for c in $(pgrep -P "$p" 2>/dev/null); do get_descendants "$c"; done; }
+    family_pids=$(get_descendants "$app_root")
+    pid_count=$(echo $family_pids | wc -w)
+    kill -9 $family_pids 2>/dev/null
+    printf -v final_title "$STR_SUCC_TITLE" "$proto_str"
+    printf -v final_msg "$STR_SUCC_MSG_FAMILY" "$app_name" "$pid_count"
+else
+    kill -9 "$real_pid" 2>/dev/null
+    printf -v final_title "$STR_SUCC_TITLE" "$proto_str"
+    printf -v final_msg "$STR_SUCC_MSG_SINGLE" "$app_name" "$real_pid"
+fi
+
+notify_and_play "$final_title" "$final_msg"
