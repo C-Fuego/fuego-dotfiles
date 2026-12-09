@@ -204,10 +204,42 @@ wallpaper_scheme = "m3-content"
 builtin_ids = ["kitty", "qt", "ghostty"]
 community_ids = []
 
-[theme.templates.user.fcitx5-macos]
-input_path = '~/.config/noctalia/templates/fcitx5-theme-macos.conf'
-output_path = '~/.local/share/fcitx5/themes/MacOS-Noctalia/theme.conf'
-post_hook = '~/.config/noctalia/templates/generate-macos-png.sh ~/.local/share/fcitx5/themes/MacOS-Noctalia'
+[theme.templates.user.umbriel_gtk4]
+input_path = '$XDG_CACHE_HOME/noctalia/umbriel-gtk/gtk4-input.css'
+output_path = '$XDG_CONFIG_HOME/gtk-4.0/umbriel.css'
+pre_hook = "bash \"$HOME/.config/noctalia/templates/umbriel-gtk/gtk4-input.sh\" > /dev/null"
+post_hook = "bash \"$HOME/.config/noctalia/templates/umbriel-gtk/gtk4-apply.sh\""
+
+[theme.templates.user.umbriel_gtk4_extras]
+input_path = '$XDG_CACHE_HOME/noctalia/umbriel-gtk/gtk4-extras-input.css'
+output_path = '$XDG_CONFIG_HOME/gtk-4.0/umbriel-extras.css'
+pre_hook = "bash \"$HOME/.config/noctalia/templates/umbriel-gtk/gtk4-input.sh\" > /dev/null"
+post_hook = "bash \"$HOME/.config/noctalia/templates/umbriel-gtk/gtk4-apply.sh\""
+
+[theme.templates.user.umbriel_gtk3]
+input_path = '$XDG_CACHE_HOME/noctalia/umbriel-gtk/gtk3-buttons-input.css'
+output_path = '$XDG_CONFIG_HOME/gtk-3.0/colors.css'
+pre_hook = "bash \"$HOME/.config/noctalia/templates/umbriel-gtk/gtk3-input.sh\" > /dev/null"
+post_hook = "bash \"$HOME/.config/noctalia/templates/umbriel-gtk/gtk3-apply.sh\""
+
+[theme.templates.user.umbriel_gtk3_extras]
+input_path = '$XDG_CACHE_HOME/noctalia/umbriel-gtk/gtk3-extras-input.css'
+output_path = '$XDG_CONFIG_HOME/gtk-3.0/colors-extras.css'
+pre_hook = "bash \"$HOME/.config/noctalia/templates/umbriel-gtk/gtk3-input.sh\" > /dev/null"
+post_hook = "bash \"$HOME/.config/noctalia/templates/umbriel-gtk/gtk3-apply.sh\""
+
+[theme.templates.user.fcitx5_mellow_conf]
+input_path = '~/.config/noctalia/templates/fcitx5-mellow/theme.conf'
+output_path = '$XDG_DATA_HOME/fcitx5/themes/noctalia-mellow/theme.conf'
+post_hook = "bash \"$HOME/.config/noctalia/templates/fcitx5-mellow/apply.sh\""
+
+[theme.templates.user.fcitx5_mellow_panel]
+input_path = '~/.config/noctalia/templates/fcitx5-mellow/panel.svg'
+output_path = '$XDG_DATA_HOME/fcitx5/themes/noctalia-mellow/panel.svg'
+
+[theme.templates.user.fcitx5_mellow_highlight]
+input_path = '~/.config/noctalia/templates/fcitx5-mellow/highlight.svg'
+output_path = '$XDG_DATA_HOME/fcitx5/themes/noctalia-mellow/highlight.svg'
 
 [theme.templates.user.terminal-sequences]
 input_path = '~/.config/noctalia/templates/terminal-sequences'

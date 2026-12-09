@@ -12,13 +12,25 @@ noise = 0.001
 saturation = 2.0
 # niri offset 2.3 无直接对应；Umbriel 用 radius 控制扩散
 
-# niri: prefer-no-csd -> Umbriel 默认 prefer_no_csd = true，无需设置
-
 # niri layout: 圆角 12；焦点环宽度 0（focus-ring off）
 # 注意：以下为 [appearance] 顶层键（必须在 [appearance.blur] 之前或其他顶层段）
 [appearance]
 corner_radius = 12
 border_width = 0
+# 关闭所有窗口标题栏：
+# - prefer_no_csd = true  -> umbriel 拒绝客户端的 CSD（GTK 应用也不画自己的标题栏）
+# - title_bar.mode = "off" -> umbriel 也不画 SSD 标题栏
+# 两者同时开启，所有应用（GTK / Qt）都无标题栏，窗口管理交给合成器快捷键/手势。
+prefer_no_csd = true
+
+[appearance.title_bar]
+mode = "off"
+# 以下按钮参数当前不渲染（title_bar 关闭），保留仅为 umbriel 配置完整；
+# 若日后再开 SSD 标题栏则直接生效。
+buttons = ["minimize", "maximize", "close"]
+button_gap = 8
+button_glyph = "hover"
+button_background = true
 
 # niri layout: shadow { on; softness 10; spread 4; color "#00000070" }
 [appearance.shadow]
