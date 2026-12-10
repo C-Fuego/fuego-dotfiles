@@ -11,7 +11,24 @@ local terminal = "kitty"
 hl.bind(M .. " + T",        hl.dsp.exec_cmd("kitty --single-instance"))
 hl.bind(M .. " + return",   hl.dsp.exec_cmd("kitty"))
 hl.bind(M .. " + slash",    hl.dsp.exec_cmd("kitty --single-instance --class quickterminal"))
-hl.bind(M .. " + B",        hl.dsp.exec_cmd("~/.config/niri/scripts/niri-open-browser.sh"))
+-- 浏览器：按优先级探测本机已安装的二进制（纯 Lua，不启子进程）
+local function exists(path)
+    local f = io.open(path, "r")
+    if f then f:close() return true end
+    return false
+end
+local browser = "xdg-open"
+for _, candidate in ipairs({
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-canary",
+    "/usr/bin/chromium",
+    "/usr/bin/brave-browser",
+    "/usr/bin/firefox",
+}) do
+    if exists(candidate) then browser = candidate break end
+end
+hl.bind(M .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(M .. " + E",        hl.dsp.exec_cmd("sh -c 'thunar || env GSK_RENDERER=gl nautilus'"))
 hl.bind(M .. " + ALT + E",  hl.dsp.exec_cmd("env GSK_RENDERER=gl nautilus --new-window"))
 hl.bind(M .. " + ALT + O",  hl.dsp.exec_cmd("kitty --class opencode -e opencode"))
@@ -35,7 +52,8 @@ end)
 
 hl.bind(M .. " + F1", hl.dsp.exec_cmd("sh -c 'pkill fcitx5 || fcitx5'"))
 hl.bind(M .. " + F2", hl.dsp.exec_cmd("noctalia msg settings-open"))
-hl.bind(M .. " + F3", hl.dsp.exec_cmd("shorin-screenrec-menu"))
+-- 待补：shorin-screenrec-menu 不存在（shorin-contrib 里没有这个子命令），先停用
+-- hl.bind(M .. " + F3", hl.dsp.exec_cmd("shorin-screenrec-menu"))
 hl.bind(M .. " + F5", hl.dsp.exec_cmd("quicksave"))
 hl.bind(M .. " + F8", hl.dsp.exec_cmd("quickload"))
 -- niri-pick 是走 niri msg 的，待改写为 hyprctl 版
