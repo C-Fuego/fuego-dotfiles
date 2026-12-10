@@ -56,8 +56,8 @@ hl.bind(M .. " + F2", hl.dsp.exec_cmd("noctalia msg settings-open"))
 -- hl.bind(M .. " + F3", hl.dsp.exec_cmd("shorin-screenrec-menu"))
 hl.bind(M .. " + F5", hl.dsp.exec_cmd("quicksave"))
 hl.bind(M .. " + F8", hl.dsp.exec_cmd("quickload"))
--- niri-pick 是走 niri msg 的，待改写为 hyprctl 版
-hl.bind(M .. " + P",  hl.dsp.exec_cmd("~/.config/niri/scripts/niri-pick focus"))
+-- 拾取焦点窗口信息 / 屏幕颜色到剪贴板（Hyprland 版，脚本在 ~/.config/hypr/scripts/hypr-pick）
+hl.bind(M .. " + P",  hl.dsp.exec_cmd("/home/ignacio/.config/hypr/scripts/hypr-pick focus"))
 
 --------------------
 ---- noctalia ----

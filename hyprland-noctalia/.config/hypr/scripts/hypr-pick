@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+#
+# hypr-pick — 拾取窗口信息 / 屏幕颜色并复制到剪贴板（Hyprland 版，迁移自 niri-pick）
+#
+# 用法: hypr-pick [menu|focus|all|title|appid|pid|hex|rgb|help]
+#   focus  : 取当前焦点窗口，菜单选要复制哪一项（默认键位 SUPER+P 用这个）
+#   menu   : 先挑一个窗口（或吸色），再选要复制哪一项
+#   all/title/appid/pid : 不弹菜单，直接复制焦点窗口的对应字段
+#   hex/rgb: 不弹菜单，直接吸色（需要 hyprpicker）
+#
+set -uo pipefail
+
+HYPRCTL=${HYPRCTL:-hyprctl}
+
+notify() {
+    local title="$1" msg="$2" icon="${3:-edit-copy}"
+    command -v notify-send >/dev/null && notify-send "$title" "$msg" -a hypr-pick -i "$icon" 2>/dev/null || true
+}
+die() { notify "hypr-pick 出错" "$1" dialog-error; echo "错误: $1" >&2; exit 1; }
+
+need() {
+    local missing=()
+    for c in "$@"; do command -v "$c" >/dev/null 2>&1 || missing+=("$c"); done
+    (( ${#missing[@]} == 0 )) || die "缺少依赖: ${missing[*]}"
+}
+
+menu() { # menu <prompt> <item...> -> 打印选中项的序号
+    local prompt="$1"; shift
+    printf '%s\n' "$@" | fuzzel --dmenu --prompt "$prompt " --index
+}
+
+# 焦点窗口 JSON（没有窗口时是 {}）
+focused_json() {
+    local j; j=$($HYPRCTL activewindow -j 2>/dev/null)
+    [[ -z "$j" || "$j" == "{}" || "$j" == "null" ]] && return 1
+    printf '%s' "$j"
+}
+
+# 从窗口列表里挑一个，输出其 JSON
+pick_window_json() {
+    local list sel addr
+    list=$($HYPRCTL clients -j 2>/dev/null | jq -r '.[] | "\(.class)  —  \(.title)\t\(.address)"') || return 1
+    [[ -z "$list" ]] && return 1
+    sel=$(printf '%s\n' "$list" | fuzzel --dmenu --prompt "窗口: ") || return 1
+    [[ -z "$sel" ]] && return 1
+    addr=${sel##*$'\t'}
+    $HYPRCTL clients -j 2>/dev/null | jq -c --arg a "$addr" '.[] | select(.address == $a)'
+}
+
+field() { # field <json> <all|title|appid|pid>
+    local j="$1" f="$2"
+    case "$f" in
+        all)   printf '%s' "$j" ;;
+        title) jq -r '.title // ""' <<<"$j" ;;
+        appid) jq -r '.class // ""' <<<"$j" ;;   # Hyprland 里 app-id 就是 class
+        pid)   jq -r '.pid // ""' <<<"$j" ;;
+    esac
+}
+
+label_of() {
+    case "$1" in
+        all) echo "窗口完整信息" ;; title) echo "窗口标题" ;;
+        appid) echo "窗口 App ID" ;; pid) echo "窗口 PID" ;;
+        hex) echo "颜色 HEX" ;; rgb) echo "颜色 RGB" ;;
+    esac
+}
+
+grab_color() { # grab_color <hex|rgb>
+    need hyprpicker
+    if [[ "$1" == "rgb" ]]; then
+        local v; v=$(hyprpicker --format rgb -n 2>/dev/null) || return 1
+        printf 'rgb(%s)' "${v// /, }"
+    else
+        hyprpicker --format hex -n 2>/dev/null
+    fi
+}
+
+action="${1:-menu}"
+case "$action" in
+    help|-h|--help)
+        awk 'NR>1 && /^#/{sub(/^# ?/,""); print; next} NR>1{exit}' "$0"
+        exit 0 ;;
+    menu|focus|all|title|appid|pid|hex|rgb) ;;
+    *) die "未知命令: $action" ;;
+esac
+
+need jq fuzzel wl-copy
+
+value=""
+
+case "$action" in
+    hex|rgb)
+        value=$(grab_color "$action") || die "吸色失败（需要 hyprpicker）" ;;
+    focus)
+        j=$(focused_json) || die "当前没有焦点窗口"
+        idx=$(menu "复制:" "窗口完整信息" "窗口标题" "窗口 App ID" "窗口 PID") || exit 0
+        [[ -z "$idx" ]] && exit 0
+        case "$idx" in
+            0) action=all ;; 1) action=title ;; 2) action=appid ;; 3) action=pid ;;
+        esac
+        value=$(field "$j" "$action") ;;
+    menu)
+        need hyprpicker 2>/dev/null || true
+        idx=$(menu "复制:" "完整信息(选窗口)" "标题(选窗口)" "App ID(选窗口)" "PID(选窗口)" "颜色 HEX" "颜色 RGB") || exit 0
+        [[ -z "$idx" ]] && exit 0
+        case "$idx" in
+            0|1|2|3)
+                j=$(pick_window_json) || exit 0
+                [[ -z "$j" ]] && exit 0
+                case "$idx" in
+                    0) action=all ;; 1) action=title ;; 2) action=appid ;; 3) action=pid ;;
+                esac
+                value=$(field "$j" "$action") ;;
+            4) action=hex; value=$(grab_color hex) || die "吸色失败（需要 hyprpicker）" ;;
+            5) action=rgb; value=$(grab_color rgb) || die "吸色失败（需要 hyprpicker）" ;;
+        esac ;;
+    *)
+        j=$(focused_json) || die "当前没有焦点窗口"
+        value=$(field "$j" "$action") ;;
+esac
+
+[[ -z "$value" ]] && die "未获取到内容"
+
+printf '%s' "$value" | wl-copy >/dev/null 2>&1
+notify "已复制 $(label_of "$action")" "$value"
+printf '%s\n' "$value"
