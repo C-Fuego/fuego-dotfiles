@@ -54,6 +54,9 @@ hl.bind(M .. " + F1", hl.dsp.exec_cmd("sh -c 'pkill fcitx5 || fcitx5'"))
 hl.bind(M .. " + F2", hl.dsp.exec_cmd("noctalia msg settings-open"))
 -- 录屏：omareel record（拖选区/点窗口/点空白录整屏；再按一次或 omareel record --stop 结束）
 hl.bind(M .. " + F3", hl.dsp.exec_cmd("omareel record"))
+-- 截图：omasnap（原生 Wayland，选区/窗口/整屏，可标注+OCR；再按一次关闭覆盖层）
+hl.bind("Print", hl.dsp.exec_cmd("omasnap"))
+hl.bind(M .. " + SHIFT + S", hl.dsp.exec_cmd("omasnap"))
 hl.bind(M .. " + F5", hl.dsp.exec_cmd("quicksave"))
 hl.bind(M .. " + F8", hl.dsp.exec_cmd("quickload"))
 -- 拾取焦点窗口信息 / 屏幕颜色到剪贴板（Hyprland 版，脚本在 ~/.config/hypr/scripts/hypr-pick）
