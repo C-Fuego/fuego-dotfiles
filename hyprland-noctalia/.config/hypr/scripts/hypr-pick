@@ -66,6 +66,20 @@ label_of() {
 }
 
 grab_color() { # grab_color <hex|rgb>
+    # 优先用 noctalia 内置取色（复制 hex 到剪贴板），没有 noctalia 再退回 hyprpicker
+    if command -v noctalia >/dev/null 2>&1; then
+        local hx
+        noctalia msg color-pick >/dev/null 2>&1 || return 1
+        hx=$(noctalia msg clipboard-text 2>/dev/null | tr -d '[:space:]')
+        [[ "$hx" =~ ^#?[0-9a-fA-F]{6}$ ]] || return 1
+        hx="#${hx#\#}"
+        if [[ "$1" == "rgb" ]]; then
+            printf 'rgb(%d, %d, %d)' $((16#${hx:1:2})) $((16#${hx:3:2})) $((16#${hx:5:2}))
+        else
+            printf '%s' "$hx"
+        fi
+        return 0
+    fi
     need hyprpicker
     if [[ "$1" == "rgb" ]]; then
         local v; v=$(hyprpicker --format rgb -n 2>/dev/null) || return 1

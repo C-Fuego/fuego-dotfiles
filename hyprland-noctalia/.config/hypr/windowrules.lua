@@ -33,8 +33,9 @@ hl.layer_rule({
     blur  = false,
 })
 
--- 壁纸 backdrop（wallpaperd/mpvpaper/noctalia-wallpaper/nyxuri-wallpaper）：
--- Hyprland 没有 place-within-backdrop 概念，noctalia 的 hyprland 后端自己处理壁纸
+-- 壁纸 backdrop（waywallen 画，noctalia 的壁纸层会被它盖住）：
+-- Hyprland 的 layerrule `order` 是“空间占位顺序”，不是 z-order，管不了层叠；
+-- 同一层严格按 surface 创建顺序绘制。
 hl.layer_rule({
     name  = "nyxuri-shell-xray-off",
     match = { namespace = "^nyxuri-shell-" },
