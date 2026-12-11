@@ -10,9 +10,9 @@ hl.env("QT_IM_MODULES", "wayland;fcitx")
 hl.env("QT_IM_MODULE", "fcitx")
 hl.env("SDL_IM_MODULE", "fcitx")
 
--- Qt 主题（Qt5/Qt6 均用 qtengine，调色板由 caelestia 生成）
-hl.env("QT_QPA_PLATFORMTHEME", "qtengine")
-hl.env("QT_QPA_PLATFORMTHEME_QT6", "qtengine")
+-- Qt 主题（Qt5 用 qt5ct，Qt6 用 qt6ct；调色板由 Noctalia 生成）
+hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
+hl.env("QT_QPA_PLATFORMTHEME_QT6", "qt6ct")
 
 -- Noctalia 图标主题与 Electron Wayland
 hl.env("QS_ICON_THEME", "Papirus")

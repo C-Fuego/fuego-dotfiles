@@ -47,38 +47,38 @@ hl.bind(M .. " + SHIFT + Z", function()
 end, { description = "切换光标缩放 1x/3x" })
 
 hl.bind(M .. " + F1", hl.dsp.exec_cmd("sh -c 'pkill fcitx5 || fcitx5'"), { description = "重启输入法" })
-hl.bind(M .. " + F2", hl.dsp.exec_cmd("qs -c caelestia ipc call nexus open"), { description = "caelestia 设置" })
+hl.bind(M .. " + F2", hl.dsp.exec_cmd("noctalia msg settings-open"), { description = "noctalia 设置" })
 -- 录屏：omareel record（拖选区/点窗口/点空白录整屏；再按一次或 omareel record --stop 结束）
 hl.bind(M .. " + F3", hl.dsp.exec_cmd("omareel record"), { description = "录屏" })
--- 截图：caelestia 内置（区域/冻结由 cli 的 grim+slurp+swappy 完成）
+-- 截图：noctalia 内置（与主题/剪贴板历史同一套）
 --   Print       区域截图（冻结屏幕 + 可标注）
 --   SUPER+SHIFT+S  冻结整屏并直接标注
 --   SUPER+SHIFT+W  当前焦点窗口
-hl.bind("Print", hl.dsp.exec_cmd("caelestia screenshot -r"), { description = "区域截图" })
-hl.bind(M .. " + SHIFT + S", hl.dsp.exec_cmd("caelestia screenshot -r -f"), { description = "冻结区域截图" })
-hl.bind(M .. " + SHIFT + W", hl.dsp.exec_cmd("omasnap windows"), { description = "窗口截图" })
--- 键位速查表（从 binds.lua 提取 description，fuzzel 展示）
-hl.bind(M .. " + SHIFT + slash", hl.dsp.exec_cmd("/home/ignacio/.config/hypr/scripts/keybinds-menu"), { description = "键位速查表" })
+hl.bind("Print", hl.dsp.exec_cmd("noctalia msg screenshot-region --freeze-screen --annotate"), { description = "区域截图" })
+hl.bind(M .. " + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-annotate"), { description = "全屏标注截图" })
+hl.bind(M .. " + SHIFT + W", hl.dsp.exec_cmd("noctalia msg screenshot-window"), { description = "窗口截图" })
+-- 键位速查表（noctalia 插件 kenn/keybind-cheatsheet）
+hl.bind(M .. " + SHIFT + slash", hl.dsp.exec_cmd("noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet"), { description = "键位速查表" })
 hl.bind(M .. " + F5", hl.dsp.exec_cmd("quicksave"), { description = "快照保存（quicksave）" })
 hl.bind(M .. " + F8", hl.dsp.exec_cmd("quickload"), { description = "快照恢复（quickload）" })
 -- 拾取焦点窗口信息 / 屏幕颜色到剪贴板（Hyprland 版，脚本在 ~/.config/hypr/scripts/hypr-pick）
 hl.bind(M .. " + P",  hl.dsp.exec_cmd("/home/ignacio/.config/hypr/scripts/hypr-pick focus"), { description = "拾取窗口信息/取色" })
 
--- 3. caelestia
+-- 3. noctalia
 
-hl.bind("ALT + tab",          hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle launcher"), { description = "启动器" })
-hl.bind(M .. " + Z",          hl.dsp.exec_cmd("sh -c 'qs -c caelestia ipc call drawers toggle launcher || fuzzel'"), { description = "启动器（fuzzel 回退）" })
-hl.bind(M .. " + SHIFT + P",  hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle session"), { description = "会话菜单" })
-hl.bind(M .. " + ALT + V",    hl.dsp.exec_cmd("caelestia clipboard"), { description = "剪贴板历史" })
-hl.bind(M .. " + ALT + L",    hl.dsp.exec_cmd("qs -c caelestia ipc call lock lock"), { description = "锁屏" })
-hl.bind(M .. " + ALT + P",    hl.dsp.exec_cmd("sh -c 'hyprctl dispatch dpms off; qs -c caelestia ipc call lock lock; systemctl suspend'"), { description = "锁屏并挂起" })
+hl.bind("ALT + tab",          hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"), { description = "启动器" })
+hl.bind(M .. " + Z",          hl.dsp.exec_cmd("sh -c 'noctalia msg panel-toggle launcher || fuzzel'"), { description = "启动器（fuzzel 回退）" })
+hl.bind(M .. " + SHIFT + P",  hl.dsp.exec_cmd("noctalia msg panel-toggle session"), { description = "会话菜单" })
+hl.bind(M .. " + ALT + V",    hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"), { description = "剪贴板历史" })
+hl.bind(M .. " + ALT + L",    hl.dsp.exec_cmd("noctalia msg session lock"), { description = "锁屏" })
+hl.bind(M .. " + ALT + P",    hl.dsp.exec_cmd("sh -c 'hyprctl dispatch dpms off && noctalia msg session lock-and-suspend'"), { description = "锁屏并挂起" })
 
 -- 媒体控制
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true , description = "音量 +"})
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { repeating = true , description = "音量 -"})
-hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { description = "静音" })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl set 5%+"), { description = "亮度 +" })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { description = "亮度 -" })
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("noctalia msg volume-up"),     { repeating = true , description = "音量 +"})
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("noctalia msg volume-down"),   { repeating = true , description = "音量 -"})
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("noctalia msg volume-mute"), { description = "静音" })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("noctalia msg brightness-up"), { description = "亮度 +" })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("noctalia msg brightness-down"), { description = "亮度 -" })
 
 -- 4. 窗口操作
 
