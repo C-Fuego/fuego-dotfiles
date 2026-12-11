@@ -52,8 +52,8 @@ end)
 
 hl.bind(M .. " + F1", hl.dsp.exec_cmd("sh -c 'pkill fcitx5 || fcitx5'"))
 hl.bind(M .. " + F2", hl.dsp.exec_cmd("noctalia msg settings-open"))
--- 待补：shorin-screenrec-menu 不存在（shorin-contrib 里没有这个子命令），先停用
--- hl.bind(M .. " + F3", hl.dsp.exec_cmd("shorin-screenrec-menu"))
+-- 录屏菜单：AUR shorin-screenrec-menu-git（提供 shorin-screenrec-menu），后端 wl-screenrec/wf-recorder
+hl.bind(M .. " + F3", hl.dsp.exec_cmd("shorin-screenrec-menu"))
 hl.bind(M .. " + F5", hl.dsp.exec_cmd("quicksave"))
 hl.bind(M .. " + F8", hl.dsp.exec_cmd("quickload"))
 -- 拾取焦点窗口信息 / 屏幕颜色到剪贴板（Hyprland 版，脚本在 ~/.config/hypr/scripts/hypr-pick）
