@@ -8,8 +8,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("sh -c 'for i in $(seq 1 50); do hyprctl layers 2>/dev/null | grep -q caelestia-background && break; sleep 0.1; done; waywallen --no-ui'")
     -- 把当前 waywallen 壁纸的一帧喂给 caelestia 取色
     hl.exec_cmd("sh -c 'command -v waywallen-theme-sync-caelestia >/dev/null && (pgrep -f waywallen-theme-sync-caelestia >/dev/null || waywallen-theme-sync-caelestia --watch)'")
-    -- polkit 认证代理（需 pacman -S polkit-gnome；caelestia 不自带）
-    hl.exec_cmd("sh -c 'test -x /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 && exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1'")
+    -- polkit 认证代理：hyprpolkitagent（官方源，systemd 用户服务）
+    hl.exec_cmd("sh -c 'systemctl --user start hyprpolkitagent 2>/dev/null || exec /usr/lib/hyprpolkitagent/hyprpolkitagent'")
     hl.exec_cmd("sh -c 'systemctl --user set-environment XDG_SESSION_CLASS=user'")
     hl.exec_cmd("fcitx5")
     -- 代理客户端：只留 FlClash。用 pgrep -x 匹配进程名，避免 pgrep -f 匹配到 sh -c 自己
