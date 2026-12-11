@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# keybinds-menu —— 从 binds.lua 里提取所有带 description 的键位，用 fuzzel 展示（只读速查）
+# 选中任意一行只关闭菜单，不执行任何东西。
+set -uo pipefail
+
+src="${1:-$HOME/.config/hypr/binds.lua}"
+
+python3 - "$src" <<'PY' | fuzzel --dmenu --prompt "键位: " --width 70
+import re, sys
+
+path = sys.argv[1]
+lines = open(path, encoding="utf-8").read().splitlines()
+
+rows = []
+for line in lines:
+    m = re.search(r'hl\.bind\(\s*(.+?),\s*hl\.dsp\.', line)
+    if not m:
+        continue
+    d = re.search(r'description\s*=\s*"([^"]*)"', line)
+    if not d:
+        continue
+    keyexpr = m.group(1)
+    k = keyexpr.replace("..", "").replace('"', "")
+    k = re.sub(r"\s*\+\s*", "+", k).strip()
+    parts = [p for p in k.split("+") if p]
+    parts = ["SUPER" if p == "M" else p for p in parts]
+    if parts and parts[-1] == "i":
+        parts[-1] = "1-9"
+    name = "+".join(parts)
+    rows.append((name, d.group(1)))
+
+# 按描述排序，方便查找
+for name, desc in sorted(rows, key=lambda r: r[1]):
+    print(f"{name:<28} {desc}")
+PY
