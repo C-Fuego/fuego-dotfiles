@@ -61,6 +61,8 @@ hl.bind(M .. " + F3", hl.dsp.exec_cmd("omareel record"))
 hl.bind("Print", hl.dsp.exec_cmd("noctalia msg screenshot-region --freeze-screen --annotate"))
 hl.bind(M .. " + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-annotate"))
 hl.bind(M .. " + SHIFT + W", hl.dsp.exec_cmd("noctalia msg screenshot-window"))
+-- 键位速查表（noctalia 插件 kenn/keybind-cheatsheet）
+hl.bind(M .. " + SHIFT + slash", hl.dsp.exec_cmd("noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet"))
 hl.bind(M .. " + F5", hl.dsp.exec_cmd("quicksave"))
 hl.bind(M .. " + F8", hl.dsp.exec_cmd("quickload"))
 -- 拾取焦点窗口信息 / 屏幕颜色到剪贴板（Hyprland 版，脚本在 ~/.config/hypr/scripts/hypr-pick）
